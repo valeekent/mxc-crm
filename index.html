@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MEXC Outreach CRM</title>
+<title>Лачуга — Outreach CRM</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
@@ -11,22 +11,22 @@
   @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 
   :root{
-    --bg:#0B0E13;
-    --surface:#12161D;
-    --surface-2:#1A1F28;
-    --surface-3:#212734;
-    --border:#262C38;
-    --border-soft:#1D222C;
-    --text:#E7EAF0;
-    --text-dim:#8B93A3;
-    --text-faint:#5A6272;
-    --accent:#E8A63C;
-    --accent-dim:#8A6626;
-    --blue:#4EA1FF;
-    --green:#3DDC84;
-    --amber:#E8A63C;
-    --red:#F2545B;
-    --gray:#5B6472;
+    --bg:#222938;
+    --surface:#283142;
+    --surface-2:#2F3A4E;
+    --surface-3:#37435A;
+    --border:#434F69;
+    --border-soft:#333D52;
+    --text:#E9EDF5;
+    --text-dim:#A7B1C6;
+    --text-faint:#7B869D;
+    --accent:#EDB98C;
+    --accent-dim:#8A6A4E;
+    --blue:#93B7EE;
+    --green:#9FD9B4;
+    --amber:#EFD38F;
+    --red:#EE9E9E;
+    --gray:#6B7690;
 
     --font-display:'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
     --font-body:'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -65,9 +65,9 @@
     outline:2px solid var(--blue); outline-offset:1px;
   }
   button.primary{
-    background:var(--accent); color:#1a1206; border-color:var(--accent); font-weight:600;
+    background:var(--accent); color:#2a1d10; border-color:var(--accent); font-weight:600;
   }
-  button.primary:hover{background:#f0b459;}
+  button.primary:hover{background:#f3c79e;}
   button.ghost{background:transparent;}
   button.danger{color:var(--red); border-color:#3a2226;}
   button.small{padding:5px 10px; font-size:12px; border-radius:6px;}
@@ -88,7 +88,7 @@
 
   header.topbar{
     position:sticky; top:0; z-index:30;
-    background:rgba(11,14,19,.92);
+    background:rgba(34,41,56,.92);
     backdrop-filter:blur(10px);
     border-bottom:1px solid var(--border-soft);
     padding:14px 22px;
@@ -220,7 +220,7 @@
 
   /* ---------- drawer ---------- */
   #overlay{
-    position:fixed; inset:0; background:rgba(6,7,10,.6);
+    position:fixed; inset:0; background:rgba(20,24,34,.55);
     opacity:0; pointer-events:none; transition:opacity .18s ease; z-index:40;
   }
   #overlay.show{opacity:1; pointer-events:auto;}
@@ -235,7 +235,7 @@
 
   /* ---------- nav sidebar (left) ---------- */
   #navOverlay{
-    position:fixed; inset:0; background:rgba(6,7,10,.6);
+    position:fixed; inset:0; background:rgba(20,24,34,.55);
     opacity:0; pointer-events:none; transition:opacity .18s ease; z-index:40;
   }
   #navOverlay.show{opacity:1; pointer-events:auto;}
@@ -293,6 +293,19 @@
   }
   .quick-actions{display:flex; gap:8px; flex-wrap:wrap;}
 
+  body.ads-mode .hero, body.ads-mode .filters, body.ads-mode #cooldownBar,
+  body.ads-mode #dataTable, body.ads-mode #emptyState{display:none !important;}
+  #adsPanel{padding:18px 22px 40px;}
+  .ads-form{display:grid; grid-template-columns:1.4fr 1fr .8fr .7fr .8fr 1.6fr auto; gap:8px; align-items:end; margin-bottom:14px;}
+  .ads-form label{display:block; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-faint); margin-bottom:4px; font-weight:600;}
+  .ads-form input, .ads-form select{width:100%;}
+  .ads-totals{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  .ads-total{background:var(--surface); border:1px solid var(--border-soft); border-radius:10px; padding:10px 14px; font-family:var(--font-mono); font-size:13px;}
+  .ads-total b{font-size:16px; color:var(--accent);}
+  #adsTable{width:100%; border-collapse:collapse;}
+  #adsTable th{text-align:left; font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.04em; padding:8px 10px; border-bottom:1px solid var(--border);}
+  #adsTable td{padding:9px 10px; border-bottom:1px solid var(--border-soft); font-size:13px; vertical-align:middle;}
+  #adsTable td.num{font-family:var(--font-mono); text-align:right; white-space:nowrap;}
   .empty-state{
     padding:70px 20px; text-align:center; color:var(--text-faint);
   }
@@ -316,8 +329,8 @@
   <header class="topbar">
     <button id="navBtn" class="ghost" title="Разделы" style="font-size:16px; padding:8px 12px;">☰</button>
     <div class="brand">
-      <span class="mark">MEXC<span>.</span>CRM</span>
-      <span class="tag">outreach tracker — трейдинг-каналы</span>
+      <span class="mark">Лачуга<span>.</span>CRM</span>
+      <span class="tag">outreach tracker — AI-каналы</span>
       <span class="status-pill show" id="syncPill" style="color:var(--text-faint);">⚪ Локально</span>
     </div>
     <div class="toolbar-actions">
@@ -328,7 +341,15 @@
     </div>
   </header>
 
+  <div class="filters" style="border-top:1px solid var(--border-soft); flex-direction:column; align-items:stretch; gap:6px;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <label style="font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-faint); font-weight:600;">Шаблон сообщения (копируется в буфер по клику "Админ")</label>
+    </div>
+    <textarea id="templateText" style="width:100%; min-height:70px; font-size:13px;"></textarea>
+  </div>
+
   <div class="hero" id="hero"></div>
+  <div id="cooldownBar" style="display:none; padding:10px 22px; color:var(--text-dim); font-size:13px; border-bottom:1px solid var(--border-soft);"></div>
 
   <div class="filters">
     <input type="text" id="searchInput" placeholder="Поиск: username, название, описание, контакт…">
@@ -361,6 +382,7 @@
   </div>
 
   <main>
+    <div id="adsPanel" style="display:none;"></div>
     <table id="dataTable" style="display:none;">
       <thead>
         <tr id="tableHeadRow"></tr>
@@ -388,10 +410,20 @@
       <span class="nav-item-sub">Ещё не написали, есть 24ч</span>
       <span class="nav-item-count" id="navCountNew">0</span>
     </button>
+    <button class="nav-item" data-view="ready">
+      <span class="nav-item-label">🟢 Готово</span>
+      <span class="nav-item-sub">Проверены вдвоём, партия по 20</span>
+      <span class="nav-item-count" id="navCountReady">0</span>
+    </button>
     <button class="nav-item" data-view="main">
       <span class="nav-item-label">📋 Основной</span>
       <span class="nav-item-sub">В работе / переговоры</span>
       <span class="nav-item-count" id="navCountMain">0</span>
+    </button>
+    <button class="nav-item" data-view="ads">
+      <span class="nav-item-label">💰 Ads</span>
+      <span class="nav-item-sub">Прайсы за рекламу для фаундера</span>
+      <span class="nav-item-count" id="navCountAds">0</span>
     </button>
     <button class="nav-item" data-view="success">
       <span class="nav-item-label">✅ Успех</span>
@@ -475,6 +507,10 @@
   // ---------------- state ----------------
   /** @type {Map<string, object>} keyed by lowercase username without @ */
   let rows = new Map();
+  let ads = [];  // прайсы за рекламу: {id, channel, format, price, currency, date, notes, sentToFounder}
+  let template = `Привет) Пишу вам как bizdev "Лачуги" (быстрорастущий маркетплейс подписок на AI-инструменты) — да, это аутрич, но не рандомная рассылка, ваш канал реально подошёл по теме, поэтому прошу лишь минуту вашего времени.
+
+Хочу предложить партнёрку для вашего канала - не разовая реклама, а постоянный процент с продаж по вашей ссылке + скидки, промо и приветственный подарок для вас. Если интересно — расскажу подробности и условия`;
   let sortKey = "subscribers";
   let sortDir = -1;
   let openUsername = null;
@@ -523,8 +559,20 @@
     {key:"notesFlag",    label:"",          sortable:false},
     {key:"open",         label:"",          sortable:false},
   ];
+  const COLUMNS_READY = [
+    {key:"username",  label:"Username", sortable:false},
+    {key:"title",     label:"Название", sortable:false},
+    {key:"subscribers", label:"Подп.",  sortable:false, num:true},
+    {key:"er",        label:"ER %",     sortable:false, num:true},
+    {key:"mexcCount", label:"MEXC",     sortable:false, num:true},
+    {key:"batch",     label:"Кто пишет",sortable:false},
+    {key:"notesFlag", label:"",         sortable:false},
+    {key:"open",      label:"",         sortable:false},
+  ];
   function activeColumns(){
-    return currentView === "new" ? COLUMNS_NEW : COLUMNS_MAIN;
+    if(currentView === "new") return COLUMNS_NEW;
+    if(currentView === "ready") return COLUMNS_READY;
+    return COLUMNS_MAIN;
   }
 
   // ---------------- helpers ----------------
@@ -630,7 +678,7 @@
             updated++;
           } else {
             rows.set(uname, Object.assign({
-              stage:0, outcome:"waiting", commissionPercent:"", notes:"",
+              stage:0, outcome:"waiting", verified:false, verifiedAt:"", commissionPercent:"", notes:"",
               dateStage1:"", dateStage2:"", lastActionDate:"", dateAdded: todayISO(),
             }, incoming));
             added++;
@@ -668,6 +716,49 @@
                         // локальным состоянием при первом открытии сайта
   let applyingRemoteUpdate = false; // чтобы не зациклить: применили чужие данные -> не пушим их тут же обратно
 
+  // ---------------- очередь лидов от ботов (lachuga_inbox) ----------------
+  // Боты/админка кладут лиды в lachuga_inbox. CRM забирает их в "Новые"
+  // и удаляет из очереди ТОЛЬКО после того, как состояние сохранено.
+  let inboxRef = null;
+  let inboxPending = [];   // [{key, lead}]
+  function processInbox(){
+    if(!fbReady || !inboxPending.length) return;
+    let added = 0, updated = 0;
+    const doneKeys = [];
+    inboxPending.splice(0).forEach(({key, lead}) => {
+      const uname = normUser(lead && lead.username);
+      if(!uname) { doneKeys.push(key); return; }
+      const incoming = {
+        username: uname,
+        title: lead.title || "",
+        subscribers: Number(lead.subscribers) || 0,
+        er: Number(lead.er) || 0,
+        language: lead.language || "",
+        lastActivity: lead.lastActivity || "",
+        contact: lead.contact || "",
+        about: lead.about || "",
+        source: lead.source || "bot",
+        mexcCount: Number(lead.mexcCount) || 0,
+        mexcQuotes: lead.mexcQuotes || "",
+      };
+      if(rows.has(uname)){
+        Object.assign(rows.get(uname), incoming); updated++;   // CRM-поля не трогаем
+      } else {
+        rows.set(uname, Object.assign({
+          stage:0, outcome:"waiting", verified:false, verifiedAt:"",
+          commissionPercent:"", notes:"", dateStage1:"", dateStage2:"",
+          lastActionDate:"", dateAdded: todayISO(),
+        }, incoming));
+        added++;
+      }
+      doneKeys.push(key);
+    });
+    render();   // сохранит состояние в lachuga_crm_state
+    // удаляем из очереди с запасом по времени, чтобы сохранение точно ушло
+    setTimeout(() => { if(inboxRef) doneKeys.forEach(k => inboxRef.child(k).remove()); }, 2000);
+    showStatus(`Из ботов: +${added} новых, ${updated} обновлено`, true);
+  }
+
   function initFirebase(){
     if(!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.databaseURL){
       console.info("Firebase не настроен — работаем локально (localStorage).");
@@ -677,6 +768,11 @@
       firebase.initializeApp(FIREBASE_CONFIG);
       fbRef = firebase.database().ref(FIREBASE_PATH);
       fbEnabled = true;
+      inboxRef = firebase.database().ref("lachuga_inbox");
+      inboxRef.on("child_added", (snap) => {
+        inboxPending.push({key: snap.key, lead: snap.val()});
+        processInbox();
+      });
       const pill = document.getElementById("syncPill");
       pill.textContent = "🟡 Подключаюсь…";
       pill.style.color = "var(--amber)";
@@ -689,13 +785,15 @@
                          // это всё равно валидный "настоящий" ответ сервера
         pill.textContent = "🟢 Общий доступ";
         pill.style.color = "var(--green)";
-        if(!data) return;
+        if(!data){ processInbox(); return; }
         applyingRemoteUpdate = true;
         rows = new Map();
         (data.rows || []).forEach(r => { if(r.username) rows.set(normUser(r.username), r); });
+        ads = Array.isArray(data.ads) ? data.ads : [];
         render();
         applyingRemoteUpdate = false;
         if(!isFirstSnapshot) showStatus("Обновлено (совместные данные)", true);
+        processInbox();
       });
     } catch(err){
       console.warn("Не смог подключиться к Firebase — работаем локально:", err);
@@ -706,6 +804,14 @@
   let fbSaveTimer = null;
   function saveToFirebase(){
     if(!fbEnabled || !fbReady || applyingRemoteUpdate) return;
+    if(rows.size === 0){
+      // Железная защита: НИКОГДА не отправляем пустую таблицу в общую базу.
+      // Это не должно случаться при нормальной работе (fbReady и так должен
+      // это предотвращать), но если что-то пошло не так — лучше молча
+      // отказаться сохранять пустоту, чем стереть данные у всех.
+      console.warn("Отмена записи в Firebase: локальная таблица пуста.");
+      return;
+    }
     clearTimeout(fbSaveTimer);
     fbSaveTimer = setTimeout(() => {
       fbRef.set(serializeState()).catch(err => {
@@ -720,6 +826,7 @@
       version:1,
       savedAt:new Date().toISOString(),
       rows:Array.from(rows.values()),
+      ads:ads,
     };
   }
 
@@ -747,6 +854,7 @@
       (data.rows || []).forEach(r => {
         if(r.username) rows.set(normUser(r.username), r);
       });
+      ads = Array.isArray(data.ads) ? data.ads : ads;
       return true;
     } catch(err){
       console.warn("Не смог прочитать автосохранение:", err);
@@ -763,6 +871,14 @@
     statusTimer = setTimeout(() => el.classList.remove("show"), 3500);
   }
 
+  // ---------------- разделы ----------------
+  const BATCH_SIZE = 20;          // партия: 1–10 пишет мой аккаунт, 11–20 — аккаунт друга
+  const BATCH_GAP_SEC = 120;      // пауза 2 минуты между отправками (подсказка в интерфейсе, отправляешь сам)
+  const isNewRow     = r => Number(r.stage||0) === 0 && (r.outcome||"waiting") === "waiting" && !r.verified;
+  const isReadyRow   = r => Number(r.stage||0) === 0 && (r.outcome||"waiting") === "waiting" && !!r.verified;
+  const isSuccessRow = r => r.outcome === "partner_active";
+  const isMainRow    = r => !isNewRow(r) && !isReadyRow(r) && !isSuccessRow(r);
+
   // ---------------- filtering / sorting ----------------
   function getFiltered(){
     const q = document.getElementById("searchInput").value.trim().toLowerCase();
@@ -774,13 +890,16 @@
 
     let list = Array.from(rows.values());
 
-    // раздел (Новые / Основной / Успех) — применяется раньше остальных фильтров
+    // раздел (Новые / Готово / Основной / Успех)
     if(currentView === "new"){
-      list = list.filter(r => Number(r.stage||0) === 0 && (r.outcome||"waiting") === "waiting");
+      list = list.filter(isNewRow);
+    } else if(currentView === "ready"){
+      list = list.filter(isReadyRow).sort((a,b) => (a.verifiedAt||"").localeCompare(b.verifiedAt||""));
+      list = list.slice(0, BATCH_SIZE);
     } else if(currentView === "success"){
-      list = list.filter(r => r.outcome === "partner_active");
+      list = list.filter(isSuccessRow);
     } else {
-      list = list.filter(r => !(Number(r.stage||0) === 0 && (r.outcome||"waiting") === "waiting") && r.outcome !== "partner_active");
+      list = list.filter(isMainRow);
     }
 
     if(q){
@@ -826,10 +945,12 @@
   // ---------------- render ----------------
   function renderNavCounts(){
     const all = Array.from(rows.values());
-    const newCount = all.filter(r => Number(r.stage||0) === 0).length;
-    const successCount = all.filter(r => r.outcome === "partner_active").length;
-    const mainCount = all.filter(r => Number(r.stage||0) >= 1 && r.outcome !== "partner_active").length;
+    const newCount = all.filter(isNewRow).length;
+    const readyCount = all.filter(isReadyRow).length;
+    const successCount = all.filter(isSuccessRow).length;
+    const mainCount = all.filter(isMainRow).length;
     document.getElementById("navCountNew").textContent = newCount;
+    document.getElementById("navCountReady").textContent = readyCount;
     document.getElementById("navCountMain").textContent = mainCount;
     document.getElementById("navCountSuccess").textContent = successCount;
     document.querySelectorAll(".nav-item").forEach(btn => {
@@ -849,7 +970,14 @@
     const all = Array.from(rows.values());
     let cards;
 
-    if(currentView === "new"){
+    if(currentView === "ready"){
+      const readyAll = all.filter(isReadyRow).length;
+      cards = [
+        {cls:"fc-total", n: Math.min(BATCH_SIZE, readyAll), lbl:"В текущей партии"},
+        {cls:"fc-sent", n: readyAll, lbl:"Всего готово"},
+        {cls:"fc-followup", n: Math.max(0, readyAll - BATCH_SIZE), lbl:"В очереди за партией"},
+      ];
+    } else if(currentView === "new"){
       const inNew = all.filter(r => Number(r.stage||0) === 0 && (r.outcome||"waiting") === "waiting").length;
       const written = all.filter(r => r.dateAdded && Number(r.stage||0) >= 1).length;
       const rejected = all.filter(r => r.outcome === "declined").length;
@@ -934,7 +1062,25 @@
       const lc = langClass(r.language);
       const mexcCell = `<td class="col-num" title="${escapeHtml(r.mexcQuotes||'')}">${r.mexcCount || 0}</td>`;
 
-      if(isNew){
+      if(currentView === "ready"){
+        const idx = list.indexOf(r);
+        const who = idx < 10 ? "Мой" : "Друг";
+        tr.innerHTML = `
+          <td class="col-username"><a href="https://t.me/${r.username}" target="_blank" rel="noopener">@${escapeHtml(r.username)}</a></td>
+          <td class="col-title" title="${escapeHtml(r.title)}">${escapeHtml(r.title)}</td>
+          <td class="col-num">${fmtNum(r.subscribers)}</td>
+          <td class="col-num">${r.er ? fmtEr(r.er) : ""}</td>
+          <td class="col-num" title="${escapeHtml(r.mexcQuotes||'')}">${r.mexcCount || 0}</td>
+          <td><span class="lang-badge ${idx<10?'ru':'ua'}">${who} №${idx+1}</span></td>
+          <td class="col-notes-flag">${r.notes ? '<span class="notes-dot" title="есть заметка"></span>' : ""}</td>
+          <td style="white-space:nowrap;">
+            <button class="row-btn" data-open="${r.username}">Детали</button>
+            <button class="row-btn" data-channel="${r.username}">Канал</button>
+            <button class="row-btn" data-ready-admin="${r.username}" data-admin="${r.username}">Админ</button>
+            <button class="row-btn" style="border-color:var(--green); color:var(--green);" data-sent="${r.username}" title="Сообщение отправлено — в Основной">Написал</button>
+          </td>
+        `;
+      } else if(isNew){
         tr.innerHTML = `
           <td class="col-username"><a href="https://t.me/${r.username}" target="_blank" rel="noopener">@${escapeHtml(r.username)}</a></td>
           <td class="col-title" title="${escapeHtml(r.title)}">${escapeHtml(r.title)}</td>
@@ -948,7 +1094,7 @@
             <button class="row-btn" data-open="${r.username}">Детали</button>
             <button class="row-btn" data-channel="${r.username}" title="Открыть сам канал">Канал</button>
             <button class="row-btn" data-admin="${r.username}" title="Открыть чат с админом">Админ</button>
-            <button class="row-btn" style="border-color:var(--green); color:var(--green);" data-success="${r.username}" title="Проверено, первое сообщение отправлено">Success</button>
+            <button class="row-btn" style="border-color:var(--green); color:var(--green);" data-verify="${r.username}" title="Проверено вдвоём: админ соответствует каналу — в Готово">Проверено</button>
             <button class="row-btn" style="border-color:var(--red); color:var(--red);" data-failed="${r.username}" title="Не подходит, отклонить">Failed</button>
             <button class="row-btn" data-comment="${r.username}" title="Быстрая заметка">Comment</button>
           </td>
@@ -1022,13 +1168,28 @@
       btn.addEventListener("click", () => openChannelChat(btn.dataset.channel));
     });
     tbody.querySelectorAll("button[data-admin]").forEach(btn => {
-      btn.addEventListener("click", () => openAdminChat(btn.dataset.admin));
-    });
-    tbody.querySelectorAll("button[data-success]").forEach(btn => {
       btn.addEventListener("click", () => {
-        const row = rows.get(btn.dataset.success);
+        if(currentView === "ready"){
+          try{ localStorage.setItem("lachuga_crm_last_send", String(Date.now())); } catch(err){}
+          updateCooldown();
+        }
+        openAdminChat(btn.dataset.admin);
+      });
+    });
+    tbody.querySelectorAll("button[data-sent]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const row = rows.get(btn.dataset.sent);
         if(!row) return;
-        applyStageChange(row, 1); // проверено, первое сообщение отправлено — уходит в "Основной"
+        applyStageChange(row, 1);   // первое сообщение отправлено — уходит в Основной
+        render();
+      });
+    });
+    tbody.querySelectorAll("button[data-verify]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const row = rows.get(btn.dataset.verify);
+        if(!row) return;
+        row.verified = true;
+        row.verifiedAt = new Date().toISOString();
         render();
       });
     });
@@ -1070,13 +1231,108 @@
     });
   }
 
+  function updateCooldown(){
+    const bar = document.getElementById("cooldownBar");
+    const btns = document.querySelectorAll("[data-ready-admin]");
+    if(currentView !== "ready"){ bar.style.display = "none"; return; }
+    let last = 0;
+    try{ last = Number(localStorage.getItem("lachuga_crm_last_send")) || 0; } catch(err){}
+    const left = Math.max(0, BATCH_GAP_SEC - Math.floor((Date.now() - last) / 1000));
+    bar.style.display = "block";
+    if(left > 0){
+      bar.textContent = `Пауза между отправками: ещё ${left} с (2 минуты). Партия: 1–10 пишет твой аккаунт, 11–20 — аккаунт друга.`;
+    } else {
+      bar.textContent = `Можно писать следующему. Партия: 1–10 — твой аккаунт, 11–20 — аккаунт друга.`;
+    }
+    btns.forEach(b => { b.disabled = left > 0; b.style.opacity = left > 0 ? "0.4" : "1"; });
+  }
+  setInterval(updateCooldown, 1000);
+
+  function renderAds(){
+    const panel = document.getElementById("adsPanel");
+    const isAds = currentView === "ads";
+    document.body.classList.toggle("ads-mode", isAds);
+    panel.style.display = isAds ? "block" : "none";
+    document.getElementById("navCountAds").textContent = ads.length;
+    if(!isAds) return;
+
+    const channels = Array.from(rows.values()).map(r => r.username);
+    const totals = {};
+    ads.forEach(a => { totals[a.currency] = (totals[a.currency] || 0) + (Number(a.price) || 0); });
+    const totalsHtml = Object.keys(totals).length
+      ? Object.entries(totals).map(([c,v]) => `<div class="ads-total">Итого ${c}: <b>${fmtNum(v)}</b></div>`).join("")
+      : `<div class="ads-total" style="color:var(--text-faint);">Пока нет прайсов</div>`;
+
+    const rowsHtml = ads.slice().sort((a,b) => (b.date||"").localeCompare(a.date||"")).map(a => `
+      <tr>
+        <td>${escapeHtml(a.date||"")}</td>
+        <td>@${escapeHtml(a.channel||"")}</td>
+        <td>${escapeHtml(a.format||"")}</td>
+        <td class="num">${fmtNum(a.price)} ${escapeHtml(a.currency||"")}</td>
+        <td>${escapeHtml(a.notes||"")}</td>
+        <td><input type="checkbox" data-ads-sent="${a.id}" ${a.sentToFounder ? "checked" : ""} title="Передано фаундеру"></td>
+        <td><button class="row-btn danger" data-ads-del="${a.id}">×</button></td>
+      </tr>`).join("");
+
+    panel.innerHTML = `
+      <div class="ads-form">
+        <div><label>Канал</label><input type="text" id="adsChannel" list="adsChannelList" placeholder="username без @"><datalist id="adsChannelList">${channels.map(c => `<option value="${escapeHtml(c)}">`).join("")}</datalist></div>
+        <div><label>Формат</label><select id="adsFormat"><option>Пост</option><option>Репост</option><option>Сторис</option><option>Нативка</option><option>Закреп</option></select></div>
+        <div><label>Цена</label><input type="number" id="adsPrice" min="0" step="1" placeholder="0"></div>
+        <div><label>Валюта</label><select id="adsCurrency"><option>₽</option><option>$</option><option>€</option><option>USDT</option></select></div>
+        <div><label>Дата</label><input type="date" id="adsDate" value="${todayISO()}"></div>
+        <div><label>Заметка</label><input type="text" id="adsNotes" placeholder="условия, срок размещения"></div>
+        <div><button class="primary" id="adsAdd">Добавить</button></div>
+      </div>
+      <div class="ads-totals">${totalsHtml}
+        <button class="ghost small" id="adsExport" style="margin-left:auto;">Экспорт CSV для фаундера</button>
+      </div>
+      <table id="adsTable">
+        <thead><tr><th>Дата</th><th>Канал</th><th>Формат</th><th style="text-align:right;">Цена</th><th>Заметка</th><th>Фаундеру</th><th></th></tr></thead>
+        <tbody>${rowsHtml || `<tr><td colspan="7" style="color:var(--text-faint); padding:18px;">Прайсов пока нет</td></tr>`}</tbody>
+      </table>`;
+
+    document.getElementById("adsAdd").onclick = () => {
+      const channel = document.getElementById("adsChannel").value.trim().replace(/^@/,"");
+      const price = Number(document.getElementById("adsPrice").value);
+      if(!channel || !price){ showStatus("Укажи канал и цену", false); return; }
+      ads.push({
+        id: Date.now() + "_" + Math.random().toString(36).slice(2,7),
+        channel,
+        format: document.getElementById("adsFormat").value,
+        price,
+        currency: document.getElementById("adsCurrency").value,
+        date: document.getElementById("adsDate").value || todayISO(),
+        notes: document.getElementById("adsNotes").value.trim(),
+        sentToFounder: false,
+      });
+      render();
+    };
+    panel.querySelectorAll("[data-ads-sent]").forEach(cb => cb.onchange = e => {
+      const a = ads.find(x => x.id === cb.dataset.adsSent); if(a){ a.sentToFounder = e.target.checked; render(); }
+    });
+    panel.querySelectorAll("[data-ads-del]").forEach(b => b.onclick = () => {
+      if(confirm("Удалить этот прайс?")){ ads = ads.filter(x => x.id !== b.dataset.adsDel); render(); }
+    });
+    document.getElementById("adsExport").onclick = () => {
+      const head = ["date","channel","format","price","currency","notes","sentToFounder"];
+      const lines = [head.join(";")].concat(ads.map(a => head.map(k => String(a[k] ?? "").replace(/;/g,",")).join(";")));
+      const blob = new Blob(["\ufeff" + lines.join("\n")], {type:"text/csv;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a"); link.href = url; link.download = `ads_${todayISO()}.csv`;
+      document.body.appendChild(link); link.click(); link.remove();
+    };
+  }
+
   function render(){
+    renderAds();
     renderNavCounts();
     renderHero();
     renderTableHead();
     renderTable();
     saveToLocalStorage();
     saveToFirebase();
+    updateCooldown();
   }
 
   function extractTelegramHandle(text){
@@ -1125,9 +1381,18 @@
     window.open(`https://t.me/${uname}`, "_blank");
   }
 
+  function copyTemplateToClipboard(){
+    navigator.clipboard.writeText(template).then(() => {
+      showStatus(`Текст скопирован — вставь в открывшемся чате`, true);
+    }).catch(() => {
+      showStatus(`Не смог скопировать автоматически — текст в поле шаблона выше`, false);
+    });
+  }
+
   function openAdminChat(uname){
     const row = rows.get(uname);
     const adminHandle = row ? extractTelegramHandle(row.contact) : null;
+    copyTemplateToClipboard();
     if(adminHandle){
       window.open(`https://t.me/${adminHandle}`, "_blank");
     } else {
@@ -1319,8 +1584,17 @@
   }
   try{
     const savedView = localStorage.getItem("lachuga_crm_view");
-    if(savedView && ["new","main","success"].includes(savedView)) currentView = savedView;
+    if(savedView && ["new","ready","main","success","ads"].includes(savedView)) currentView = savedView;
   } catch(err){}
+  try{
+    const savedTemplate = localStorage.getItem("lachuga_crm_template");
+    if(savedTemplate) template = savedTemplate;
+  } catch(err){}
+  document.getElementById("templateText").value = template;
+  document.getElementById("templateText").addEventListener("input", (e) => {
+    template = e.target.value;
+    try{ localStorage.setItem("lachuga_crm_template", template); } catch(err){}
+  });
 
   initFirebase();
   render();
