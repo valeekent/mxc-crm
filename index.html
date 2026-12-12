@@ -83,7 +83,6 @@
   }
   select{cursor:pointer;}
 
-  /* ---------- layout shell ---------- */
   #app{display:flex; flex-direction:column; min-height:100vh;}
 
   header.topbar{
@@ -112,7 +111,6 @@
   .status-pill.show{display:inline-block;}
   .status-pill.ok{color:var(--green); border-color:#1f4531;}
 
-  /* ---------- hero / funnel ---------- */
   .hero{
     padding:22px 22px 6px;
     display:grid; grid-template-columns:repeat(6, 1fr); gap:10px;
@@ -143,7 +141,6 @@
   .fc-partner .n{color:var(--accent);} .fc-partner .bar{background:var(--accent);}
   .fc-closed .n{color:var(--text-faint);} .fc-closed .bar{background:var(--gray);}
 
-  /* ---------- filters ---------- */
   .filters{
     padding:14px 22px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;
     border-bottom:1px solid var(--border-soft);
@@ -152,7 +149,6 @@
   .filters .grow{flex:1;}
   .filters .count{color:var(--text-faint); font-size:12.5px; font-family:var(--font-mono); white-space:nowrap;}
 
-  /* ---------- table ---------- */
   main{flex:1; padding:0 22px 40px; overflow-x:auto;}
   table{width:100%; border-collapse:collapse; margin-top:10px;}
   thead th{
@@ -187,6 +183,10 @@
   }
   .lang-badge.ru{color:#7fb8ff; border-color:#1f3350;}
   .lang-badge.ua{color:#ffe27a; border-color:#4a4020;}
+  .acc-badge{
+    font-size:11px; padding:2px 8px; border-radius:6px; border:1px solid #3a4f44;
+    background:#1d2e26; color:var(--green); font-family:var(--font-mono); font-weight:600;
+  }
 
   select.stage-select, select.outcome-select{
     width:100%; min-width:130px; font-size:12px; padding:5px 8px; border-radius:6px; font-weight:600;
@@ -220,7 +220,6 @@
   }
   .row-btn:hover{border-color:var(--blue); color:var(--blue);}
 
-  /* ---------- drawer ---------- */
   #overlay{
     position:fixed; inset:0; background:rgba(20,24,34,.55);
     opacity:0; pointer-events:none; transition:opacity .18s ease; z-index:40;
@@ -235,7 +234,6 @@
   }
   #drawer.show{transform:translateX(0);}
 
-  /* ---------- nav sidebar (left) ---------- */
   #navOverlay{
     position:fixed; inset:0; background:rgba(20,24,34,.55);
     opacity:0; pointer-events:none; transition:opacity .18s ease; z-index:40;
@@ -411,7 +409,7 @@
     </button>
     <button class="nav-item" data-view="ready">
       <span class="nav-item-label">🟢 Готово</span>
-      <span class="nav-item-sub">Проверены вдвоём, партия по 20</span>
+      <span class="nav-item-sub">Проверены вдвоём, ждут автоотправку</span>
       <span class="nav-item-count" id="navCountReady">0</span>
     </button>
     <button class="nav-item" data-view="main">
@@ -479,10 +477,6 @@
         <button class="small" id="drawerOpenChannel">Канал</button>
         <button class="small primary" id="drawerOpenAdmin">Админ</button>
       </div>
-      <div style="font-size:11.5px; color:var(--text-faint); margin-top:8px; line-height:1.5;">
-        "Админ" открывает чат — он попадёт в верх списка недавних в Telegram,
-        дальше: Избранное → Forward на нужное сообщение → выбираешь этот чат.
-      </div>
     </div>
     <div class="field-group">
       <label>Заметки</label>
@@ -511,14 +505,12 @@
 (function(){
   "use strict";
 
-  // ---------------- state ----------------
-  /** @type {Map<string, object>} keyed by lowercase username without @ */
   let rows = new Map();
-  let ads = [];  // прайсы за рекламу: {id, channel, format, price, currency, date, notes, sentToFounder}
+  let ads = [];
   let sortKey = "subscribers";
   let sortDir = -1;
   let openUsername = null;
-  let currentView = "main"; // "new" | "main" | "success"
+  let currentView = "main";
   const NEW_DEADLINE_HOURS = 24;
 
   const STAGE_META = {
@@ -535,22 +527,20 @@
     declined:           {label:"Отказался",                   cls:"oc-declined"},
     partner_active:     {label:"Партнёрка активна",            cls:"oc-partner_active"},
   };
-  // стадии/ответы, при которых канал считается "закрытым" — не ждём больше
-  // действий и не показываем в задачах-с-таймингом
   const TERMINAL_OUTCOMES = new Set(["no_response_final", "declined", "partner_active"]);
 
   const COLUMNS_MAIN = [
-    {key:"username",     label:"Username",  sortable:true},
-    {key:"title",        label:"Название",  sortable:true},
-    {key:"subscribers",  label:"Подп.",     sortable:true, num:true},
-    {key:"er",           label:"ER %",      sortable:true, num:true},
-    {key:"mexcCount",    label:"MEXC",      sortable:true, num:true},
-    {key:"language",     label:"Язык",      sortable:true},
-    {key:"stage",        label:"Стадия",    sortable:true},
-    {key:"outcome",      label:"Ответ",     sortable:true},
-    {key:"commissionPercent", label:"% партнёрки", sortable:true, num:true},
-    {key:"notesFlag",    label:"",          sortable:false},
-    {key:"open",         label:"",          sortable:false},
+    {key:"username",          label:"Username",   sortable:true},
+    {key:"title",             label:"Название",   sortable:true},
+    {key:"subscribers",       label:"Подп.",      sortable:true, num:true},
+    {key:"er",                label:"ER %",       sortable:true, num:true},
+    {key:"sentByAccount",     label:"Аккаунт",    sortable:true},
+    {key:"language",          label:"Язык",       sortable:true},
+    {key:"stage",             label:"Стадия",     sortable:true},
+    {key:"outcome",           label:"Ответ",      sortable:true},
+    {key:"commissionPercent", label:"% партнёрки",sortable:true, num:true},
+    {key:"notesFlag",         label:"",           sortable:false},
+    {key:"open",              label:"",           sortable:false},
   ];
   const COLUMNS_NEW = [
     {key:"username",     label:"Username",  sortable:true},
@@ -564,14 +554,14 @@
     {key:"open",         label:"",          sortable:false},
   ];
   const COLUMNS_READY = [
-    {key:"username",  label:"Username", sortable:false},
-    {key:"title",     label:"Название", sortable:false},
-    {key:"subscribers", label:"Подп.",  sortable:false, num:true},
-    {key:"er",        label:"ER %",     sortable:false, num:true},
-    {key:"mexcCount", label:"MEXC",     sortable:false, num:true},
-    {key:"batch",     label:"Кто пишет",sortable:false},
-    {key:"notesFlag", label:"",         sortable:false},
-    {key:"open",      label:"",         sortable:false},
+    {key:"username",    label:"Username",  sortable:false},
+    {key:"title",       label:"Название",  sortable:false},
+    {key:"subscribers", label:"Подп.",     sortable:false, num:true},
+    {key:"er",          label:"ER %",      sortable:false, num:true},
+    {key:"mexcCount",   label:"MEXC",      sortable:false, num:true},
+    {key:"batch",       label:"Очередь",   sortable:false},
+    {key:"notesFlag",   label:"",          sortable:false},
+    {key:"open",        label:"",          sortable:false},
   ];
   function activeColumns(){
     if(currentView === "new") return COLUMNS_NEW;
@@ -579,7 +569,6 @@
     return COLUMNS_MAIN;
   }
 
-  // ---------------- helpers ----------------
   function normUser(u){
     return (u || "").toString().trim().replace(/^@/, "").toLowerCase();
   }
@@ -609,33 +598,22 @@
       .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   }
 
-  // ---------------- save / load progress (JSON) ----------------
   const LS_KEY = "lachuga_crm_autosave_v1";
 
-  // ---------------- Firebase (общие данные с другими людьми) ----------------
-  // Впиши сюда свой firebaseConfig из Project settings → Your apps.
-  // Если оставить пустым — CRM просто работает локально (localStorage),
-  // как и раньше, ничего не сломается.
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyCnzcJYU7TzYLn0PgTEiIJS7jqwxJjjRTs",
     databaseURL: "https://mxc-crm-default-rtdb.europe-west1.firebasedatabase.app",
     projectId: "mxc-crm",
   };
-  const FIREBASE_PATH = "lachuga_crm_state"; // все, кто подключены к этому же проекту, делят одни данные по этому пути
+  const FIREBASE_PATH = "lachuga_crm_state";
 
   let fbRef = null;
   let fbEnabled = false;
-  let fbReady = false; // становится true только после первого реального ответа
-                        // от Firebase — до этого момента ничего не пишем
-                        // в общую базу, иначе можно затереть данные пустым
-                        // локальным состоянием при первом открытии сайта
-  let applyingRemoteUpdate = false; // чтобы не зациклить: применили чужие данные -> не пушим их тут же обратно
+  let fbReady = false;
+  let applyingRemoteUpdate = false;
 
-  // ---------------- очередь лидов от ботов (lachuga_inbox) ----------------
-  // Боты/админка кладут лиды в lachuga_inbox. CRM забирает их в "Новые"
-  // и удаляет из очереди ТОЛЬКО после того, как состояние сохранено.
   let inboxRef = null;
-  let inboxPending = [];   // [{key, lead}]
+  let inboxPending = [];
   function processInbox(){
     if(!fbReady || !inboxPending.length) return;
     let added = 0, updated = 0;
@@ -662,7 +640,7 @@
         const t = incoming.topic; delete incoming.topic;
         Object.assign(existing, incoming);
         if(t && !existing.topic) existing.topic = t;
-        updated++;   // CRM-поля не трогаем
+        updated++;
       } else {
         rows.set(uname, Object.assign({
           stage:0, outcome:"waiting", verified:false, verifiedAt:"",
@@ -673,8 +651,7 @@
       }
       doneKeys.push(key);
     });
-    render();   // сохранит состояние в lachuga_crm_state
-    // удаляем из очереди с запасом по времени, чтобы сохранение точно ушло
+    render();
     setTimeout(() => { if(inboxRef) doneKeys.forEach(k => inboxRef.child(k).remove()); }, 2000);
     showStatus(`Из ботов: +${added} новых, ${updated} обновлено`, true);
   }
@@ -700,9 +677,7 @@
       fbRef.on("value", (snapshot) => {
         const data = snapshot.val();
         const isFirstSnapshot = !fbReady;
-        fbReady = true; // помечаем готовность ДО любых return — даже если
-                         // в базе реально пусто (первый запуск проекта),
-                         // это всё равно валидный "настоящий" ответ сервера
+        fbReady = true;
         pill.textContent = "🟢 Общий доступ";
         pill.style.color = "var(--green)";
         if(!data){ processInbox(); return; }
@@ -725,10 +700,6 @@
   function saveToFirebase(){
     if(!fbEnabled || !fbReady || applyingRemoteUpdate) return;
     if(rows.size === 0){
-      // Железная защита: НИКОГДА не отправляем пустую таблицу в общую базу.
-      // Это не должно случаться при нормальной работе (fbReady и так должен
-      // это предотвращать), но если что-то пошло не так — лучше молча
-      // отказаться сохранять пустоту, чем стереть данные у всех.
       console.warn("Отмена записи в Firebase: локальная таблица пуста.");
       return;
     }
@@ -757,9 +728,6 @@
       try{
         localStorage.setItem(LS_KEY, JSON.stringify(serializeState()));
       } catch(err){
-        // localStorage может быть недоступен (приватный режим браузера,
-        // ограничения окружения предпросмотра и т.п.) — тихо пропускаем,
-        // основной источник правды теперь Firebase (если настроен)
         console.warn("Автосохранение недоступно:", err);
       }
     }, 400);
@@ -791,7 +759,6 @@
     statusTimer = setTimeout(() => el.classList.remove("show"), 3500);
   }
 
-  // ---------------- тематика: «Крипта» / «ИИ» ----------------
   function topicTag(t){
     if(t === "Крипта") return '<span class="topic-tag crypto">Крипта</span>';
     if(t === "ИИ") return '<span class="topic-tag ai">ИИ</span>';
@@ -804,15 +771,13 @@
     return "";
   }
 
-  // ---------------- разделы ----------------
-  const BATCH_SIZE = 20;          // партия: 1–10 пишет мой аккаунт, 11–20 — аккаунт друга
-  const BATCH_GAP_SEC = 120;      // пауза 2 минуты между отправками (подсказка в интерфейсе, отправляешь сам)
+  const BATCH_SIZE = 50;
+  const BATCH_GAP_SEC = 120;
   const isNewRow     = r => Number(r.stage||0) === 0 && (r.outcome||"waiting") === "waiting" && !r.verified;
   const isReadyRow   = r => Number(r.stage||0) === 0 && (r.outcome||"waiting") === "waiting" && !!r.verified;
   const isSuccessRow = r => r.outcome === "partner_active";
   const isMainRow    = r => !isNewRow(r) && !isReadyRow(r) && !isSuccessRow(r);
 
-  // ---------------- filtering / sorting ----------------
   function getFiltered(){
     const q = document.getElementById("searchInput").value.trim().toLowerCase();
     const fStage = document.getElementById("filterStage").value;
@@ -823,12 +788,10 @@
 
     let list = Array.from(rows.values());
 
-    // раздел (Новые / Готово / Основной / Успех)
     if(currentView === "new"){
       list = list.filter(isNewRow);
     } else if(currentView === "ready"){
       list = list.filter(isReadyRow).sort((a,b) => (a.verifiedAt||"").localeCompare(b.verifiedAt||""));
-      list = list.slice(0, BATCH_SIZE);
     } else if(currentView === "success"){
       list = list.filter(isSuccessRow);
     } else {
@@ -841,7 +804,8 @@
         (r.title||"").toLowerCase().includes(q) ||
         (r.about||"").toLowerCase().includes(q) ||
         (r.contact||"").toLowerCase().includes(q) ||
-        (r.notes||"").toLowerCase().includes(q)
+        (r.notes||"").toLowerCase().includes(q) ||
+        (r.sentByAccount||"").toLowerCase().includes(q)
       );
     }
     if(fStage !== "") list = list.filter(r => Number(r.stage||0) === Number(fStage));
@@ -857,19 +821,20 @@
 
     list.sort((a,b) => {
       if(currentView === "new"){
-        // в "Новых" всегда сортируем по срочности (кто ближе к дедлайну) —
-        // сортировка колонками тут не так важна, как не забыть про горящие
         const da = deadlineInfo(a.dateAdded);
         const db = deadlineInfo(b.dateAdded);
         return da.hoursLeft - db.hoursLeft;
+      }
+      if(currentView === "ready"){
+        return (a.verifiedAt||"").localeCompare(b.verifiedAt||"");
       }
       let av = a[sortKey], bv = b[sortKey];
       if(sortKey === "stage"){ av = Number(a.stage||0); bv = Number(b.stage||0); }
       if(sortKey === "outcome"){ av = OUTCOME_META[a.outcome||"waiting"]?.label || ""; bv = OUTCOME_META[b.outcome||"waiting"]?.label || ""; }
       if(typeof av === "string") av = av.toLowerCase();
       if(typeof bv === "string") bv = bv.toLowerCase();
-      if(av === undefined || av === "") av = sortDir === 1 ? "\uffff" : "";
-      if(bv === undefined || bv === "") bv = sortDir === 1 ? "\uffff" : "";
+      if(av === undefined || av === "") av = sortDir === 1 ? "￿" : "";
+      if(bv === undefined || bv === "") bv = sortDir === 1 ? "￿" : "";
       if(av < bv) return -1 * sortDir;
       if(av > bv) return 1 * sortDir;
       return 0;
@@ -878,7 +843,6 @@
     return list;
   }
 
-  // ---------------- render ----------------
   function renderNavCounts(){
     const all = Array.from(rows.values());
     const newCount = all.filter(isNewRow).length;
@@ -909,9 +873,8 @@
     if(currentView === "ready"){
       const readyAll = all.filter(isReadyRow).length;
       cards = [
-        {cls:"fc-total", n: Math.min(BATCH_SIZE, readyAll), lbl:"В текущей партии"},
-        {cls:"fc-sent", n: readyAll, lbl:"Всего готово"},
-        {cls:"fc-followup", n: Math.max(0, readyAll - BATCH_SIZE), lbl:"В очереди за партией"},
+        {cls:"fc-total", n: readyAll, lbl:"Всего готово к отправке"},
+        {cls:"fc-sent", n: all.filter(r => Number(r.stage||0) >= 1).length, lbl:"Уже отправлено"},
       ];
     } else if(currentView === "new"){
       const inNew = all.filter(r => Number(r.stage||0) === 0 && (r.outcome||"waiting") === "waiting").length;
@@ -992,28 +955,26 @@
     const frag = document.createDocumentFragment();
     const isNew = currentView === "new";
 
-    list.forEach(r => {
+    list.forEach((r, idx) => {
       const tr = document.createElement("tr");
       if(r.username === openUsername) tr.classList.add("is-open");
       const lc = langClass(r.language);
       const mexcCell = `<td class="col-num" title="${escapeHtml(r.mexcQuotes||'')}">${r.mexcCount || 0}</td>`;
 
       if(currentView === "ready"){
-        const idx = list.indexOf(r);
-        const who = idx < 10 ? "Мой" : "Друг";
         tr.innerHTML = `
           <td class="col-username"><a href="https://t.me/${r.username}" target="_blank" rel="noopener">@${escapeHtml(r.username)}</a></td>
           <td class="col-title" title="${escapeHtml(r.title)}">${escapeHtml(r.title)}${topicTag(r.topic)}</td>
           <td class="col-num">${fmtNum(r.subscribers)}</td>
           <td class="col-num">${r.er ? fmtEr(r.er) : ""}</td>
           <td class="col-num" title="${escapeHtml(r.mexcQuotes||'')}">${r.mexcCount || 0}</td>
-          <td><span class="lang-badge ${idx<10?'ru':'ua'}">${who} №${idx+1}</span></td>
+          <td><span class="lang-badge ru">№${idx+1}</span></td>
           <td class="col-notes-flag">${r.notes ? '<span class="notes-dot" title="есть заметка"></span>' : ""}</td>
           <td style="white-space:nowrap;">
             <button class="row-btn" data-open="${r.username}">Детали</button>
             <button class="row-btn" data-channel="${r.username}">Канал</button>
             <button class="row-btn" data-ready-admin="${r.username}" data-admin="${r.username}">Админ</button>
-            <button class="row-btn" style="border-color:var(--green); color:var(--green);" data-sent="${r.username}" title="Сообщение отправлено — в Основной">Написал</button>
+            <button class="row-btn" style="border-color:var(--green); color:var(--green);" data-sent="${r.username}" title="Сообщение отправлено вручную — в Основной">Написал</button>
           </td>
         `;
       } else if(isNew){
@@ -1036,12 +997,13 @@
           </td>
         `;
       } else {
+        const accBadge = r.sentByAccount ? `<span class="acc-badge">${escapeHtml(r.sentByAccount)}</span>` : `<span style="color:var(--text-faint);">—</span>`;
         tr.innerHTML = `
           <td class="col-username"><a href="https://t.me/${r.username}" target="_blank" rel="noopener">@${escapeHtml(r.username)}</a></td>
           <td class="col-title" title="${escapeHtml(r.title)}">${escapeHtml(r.title)}${topicTag(r.topic)}</td>
           <td class="col-num">${fmtNum(r.subscribers)}</td>
           <td class="col-num">${r.er ? fmtEr(r.er) : ""}</td>
-          ${mexcCell}
+          <td>${accBadge}</td>
           <td class="col-lang">${lc ? `<span class="lang-badge ${lc}">${lc}</span>` : escapeHtml(r.language||"")}</td>
           <td><select class="stage-select stg-${r.stage||0}" data-field="stage" data-user="${r.username}">${stageOptionsHtml(r.stage||0)}</select></td>
           <td><select class="outcome-select oc-${r.outcome||''}" data-field="outcome" data-user="${r.username}">${outcomeOptionsHtml(r.outcome)}</select></td>
@@ -1104,19 +1066,13 @@
       btn.addEventListener("click", () => openChannelChat(btn.dataset.channel));
     });
     tbody.querySelectorAll("button[data-admin]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        if(currentView === "ready"){
-          try{ localStorage.setItem("lachuga_crm_last_send", String(Date.now())); } catch(err){}
-          updateCooldown();
-        }
-        openAdminChat(btn.dataset.admin);
-      });
+      btn.addEventListener("click", () => openAdminChat(btn.dataset.admin));
     });
     tbody.querySelectorAll("button[data-sent]").forEach(btn => {
       btn.addEventListener("click", () => {
         const row = rows.get(btn.dataset.sent);
         if(!row) return;
-        applyStageChange(row, 1);   // первое сообщение отправлено — уходит в Основной
+        applyStageChange(row, 1);
         render();
       });
     });
@@ -1133,7 +1089,7 @@
       btn.addEventListener("click", () => {
         const row = rows.get(btn.dataset.failed);
         if(!row) return;
-        applyOutcomeChange(row, "declined"); // не подходит — уходит из "Новые", остаётся видно в "Основной"
+        applyOutcomeChange(row, "declined");
         render();
       });
     });
@@ -1169,20 +1125,10 @@
 
   function updateCooldown(){
     const bar = document.getElementById("cooldownBar");
-    const btns = document.querySelectorAll("[data-ready-admin]");
     if(currentView !== "ready"){ bar.style.display = "none"; return; }
-    let last = 0;
-    try{ last = Number(localStorage.getItem("lachuga_crm_last_send")) || 0; } catch(err){}
-    const left = Math.max(0, BATCH_GAP_SEC - Math.floor((Date.now() - last) / 1000));
     bar.style.display = "block";
-    if(left > 0){
-      bar.textContent = `Пауза между отправками: ещё ${left} с (2 минуты). Партия: 1–10 пишет твой аккаунт, 11–20 — аккаунт друга.`;
-    } else {
-      bar.textContent = `Можно писать следующему. Партия: 1–10 — твой аккаунт, 11–20 — аккаунт друга.`;
-    }
-    btns.forEach(b => { b.disabled = left > 0; b.style.opacity = left > 0 ? "0.4" : "1"; });
+    bar.textContent = "Проверенные анкеты. Открой Lachuga.exe → вкладка «Рассылка» → нажми «Отправить 1-е всем из Готово» (аккаунты распределятся автоматически).";
   }
-  setInterval(updateCooldown, 1000);
 
   function renderAds(){
     const panel = document.getElementById("adsPanel");
@@ -1253,7 +1199,7 @@
     document.getElementById("adsExport").onclick = () => {
       const head = ["date","channel","format","price","currency","notes","sentToFounder"];
       const lines = [head.join(";")].concat(ads.map(a => head.map(k => String(a[k] ?? "").replace(/;/g,",")).join(";")));
-      const blob = new Blob(["\ufeff" + lines.join("\n")], {type:"text/csv;charset=utf-8"});
+      const blob = new Blob(["﻿" + lines.join("\n")], {type:"text/csv;charset=utf-8"});
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a"); link.href = url; link.download = `ads_${todayISO()}.csv`;
       document.body.appendChild(link); link.click(); link.remove();
@@ -1286,16 +1232,11 @@
     row.lastActionDate = today;
     if(row.stage === 1) row.dateStage1 = today;
     if(row.stage === 2) row.dateStage2 = today;
-    // сброс "ответа" на ждём — раз мы только что написали новое сообщение,
-    // часы ожидания идут заново. Но не трогаем уже закрытые/успешные исходы.
     if(!TERMINAL_OUTCOMES.has(row.outcome)){
       row.outcome = "waiting";
     }
   }
 
-  // Автоrasчёт % партнёрки по масштабу канала — подписчики + ER-бонус.
-  // Меняй пороги здесь, если условия партнёрки поменяются — это единственное
-  // место, где они теперь живут (не в отдельном документе).
   function calcCommissionPercent(subscribers, er){
     const subs = Number(subscribers) || 0;
     const erVal = Number(er) || 0;
@@ -1319,7 +1260,7 @@
 
   function openAdminChat(uname){
     const row = rows.get(uname);
-    const adminHandle = row ? extractTelegramHandle(row.contact) : null;
+    const adminHandle = row ? (row.adminHandle || extractTelegramHandle(row.contact)) : null;
     if(adminHandle){
       window.open(`https://t.me/${adminHandle}`, "_blank");
     } else {
@@ -1328,7 +1269,6 @@
     }
   }
 
-  // ---------------- drawer ----------------
   function openDrawer(uname){
     const row = rows.get(uname);
     if(!row) return;
@@ -1341,7 +1281,11 @@
     document.getElementById("drawerPercent").value = row.commissionPercent === "" || row.commissionPercent === undefined ? "" : row.commissionPercent;
     document.getElementById("drawerTopic").value = row.topic || "";
     document.getElementById("drawerDates").innerHTML =
-      `Добавлен: ${row.dateAdded || "—"}<br>Сообщение 1: ${row.dateStage1 || "—"}<br>Сообщение 2: ${row.dateStage2 || "—"}<br>Последнее действие: ${row.lastActionDate || "—"}`;
+      `Добавлен: ${row.dateAdded || "—"}<br>` +
+      `Аккаунт отправки: <b style="color:var(--accent);">${escapeHtml(row.sentByAccount || "—")}</b> ${row.adminHandle ? `(@${escapeHtml(row.adminHandle)})` : ""}<br>` +
+      `Сообщение 1: ${row.dateStage1 || "—"} ${row.msg1Id ? `(TG #${row.msg1Id})` : ""}<br>` +
+      `Сообщение 2: ${row.dateStage2 || "—"} ${row.msg2Id ? `(TG #${row.msg2Id})` : ""}<br>` +
+      `Последнее действие: ${row.lastActionDate || "—"}`;
     document.getElementById("drawerNotes").value = row.notes || "";
     const mexcCount = row.mexcCount || 0;
     document.getElementById("drawerMexc").innerHTML = mexcCount
@@ -1374,8 +1318,6 @@
     row[field] = value;
   }
 
-  // ---------------- todos ----------------
-  // ---------------- tasks (авто-вычисляемые follow-up по срокам) ----------------
   function deadlineInfo(dateAddedStr){
     if(!dateAddedStr) return {hoursLeft: -9999, overdue: true};
     const added = new Date(dateAddedStr + "T00:00:00");
@@ -1393,7 +1335,6 @@
     return `<span class="deadline-badge ok">осталось ${h}ч</span>`;
   }
 
-  // ---------------- wire up ----------------
   document.getElementById("btnCalcAll").addEventListener("click", () => {
     let filled = 0;
     rows.forEach(row => {
