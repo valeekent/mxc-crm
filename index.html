@@ -103,7 +103,6 @@
   .brand .tag{color:var(--text-faint); font-size:12px;}
 
   .toolbar-actions{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
-  #fileInputXlsx{display:none;}
 
   .status-pill{
     font-size:11px; color:var(--text-faint); font-family:var(--font-mono);
@@ -338,18 +337,10 @@
     </div>
     <div class="toolbar-actions">
       <span class="status-pill" id="statusPill"></span>
-      <button id="btnImportXlsx">Импорт XLSX</button>
       <button id="btnCalcAll" class="ghost" title="Заполняет % только там, где поле ещё пустое">⚡ Рассчитать % всем</button>
-      <input type="file" id="fileInputXlsx" accept=".xlsx,.xls">
     </div>
   </header>
 
-  <div class="filters" style="border-top:1px solid var(--border-soft); flex-direction:column; align-items:stretch; gap:6px;">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <label style="font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-faint); font-weight:600;">Шаблон сообщения (копируется в буфер по клику "Админ")</label>
-    </div>
-    <textarea id="templateText" style="width:100%; min-height:70px; font-size:13px;"></textarea>
-  </div>
 
   <div class="hero" id="hero"></div>
   <div id="cooldownBar" style="display:none; padding:10px 22px; color:var(--text-dim); font-size:13px; border-bottom:1px solid var(--border-soft);"></div>
@@ -400,8 +391,7 @@
     </table>
     <div class="empty-state" id="emptyState">
       <div class="big">Пока пусто</div>
-      <div>Импортируй combined_channels.xlsx (или свою версию таблицы) — колонки распознаются автоматически.</div>
-      <button class="primary" id="emptyImportBtn">Импорт XLSX</button>
+      <div>Новые каналы появятся здесь автоматически из админки.</div>
     </div>
   </main>
 
@@ -525,9 +515,6 @@
   /** @type {Map<string, object>} keyed by lowercase username without @ */
   let rows = new Map();
   let ads = [];  // прайсы за рекламу: {id, channel, format, price, currency, date, notes, sentToFounder}
-  let template = `Привет) Пишу вам как bizdev "Лачуги" (быстрорастущий маркетплейс подписок на AI-инструменты) — да, это аутрич, но не рандомная рассылка, ваш канал реально подошёл по теме, поэтому прошу лишь минуту вашего времени.
-
-Хочу предложить партнёрку для вашего канала - не разовая реклама, а постоянный процент с продаж по вашей ссылке + скидки, промо и приветственный подарок для вас. Если интересно — расскажу подробности и условия`;
   let sortKey = "subscribers";
   let sortDir = -1;
   let openUsername = null;
@@ -620,99 +607,6 @@
   function escapeHtml(s){
     return (s ?? "").toString()
       .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-  }
-
-  // ---------------- column detection (xlsx import) ----------------
-  const HEADER_ALIASES = {
-    username:     [/\busername\b/i],
-    title:        [/^название$/i, /\btitle\b/i, /назв/i],
-    subscribers:  [/подписчик/i, /\bsubscri/i],
-    er:           [/\ber\s*%/i, /^er$/i, /\bengagement\b/i],
-    language:     [/язык/i, /\blanguage\b/i],
-    lastActivity: [/последн/i, /\bactivity\b/i],
-    contact:      [/контакт/i, /\bcontact\b/i],
-    about:        [/описан/i, /\babout\b/i, /\braw\b/i, /текст/i],
-    source:       [/источник/i, /\bsource\b/i],
-    topicRel:     [/\brelevant\b/i],
-    topic:        [/^тематика$/i, /^тема$/i],
-    mexcCount:    [/mexc\s*упомин/i, /\bmexc\s*count\b/i],
-    mexcQuotes:   [/mexc\s*цитат/i, /\bmexc\s*quote/i],
-  };
-
-  function detectColumns(headerRow){
-    const map = {};
-    headerRow.forEach((h, idx) => {
-      const text = (h || "").toString().trim();
-      if(!text) return;
-      for(const field in HEADER_ALIASES){
-        if(map[field] !== undefined) continue;
-        if(HEADER_ALIASES[field].some(rx => rx.test(text))){
-          map[field] = idx;
-        }
-      }
-    });
-    return map;
-  }
-
-  function importXlsx(file){
-    const reader = new FileReader();
-    reader.onload = function(e){
-      try{
-        const wb = XLSX.read(new Uint8Array(e.target.result), {type:"array"});
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const data = XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:""});
-        if(!data.length){ showStatus("Файл пустой", false); return; }
-        const colMap = detectColumns(data[0]);
-        if(colMap.username === undefined){
-          showStatus("Не нашёл колонку Username — проверь заголовки", false);
-          return;
-        }
-        let added = 0, updated = 0;
-        for(let i=1; i<data.length; i++){
-          const r = data[i];
-          if(!r || !r.length) continue;
-          const rawUser = r[colMap.username];
-          const uname = normUser(rawUser);
-          if(!uname) continue;
-
-          const incoming = {
-            username: uname,
-            title: colMap.title !== undefined ? String(r[colMap.title] ?? "") : "",
-            subscribers: colMap.subscribers !== undefined ? Number(r[colMap.subscribers]) || 0 : 0,
-            er: colMap.er !== undefined ? Number(String(r[colMap.er]).replace(",",".")) || 0 : 0,
-            language: colMap.language !== undefined ? String(r[colMap.language] ?? "") : "",
-            lastActivity: colMap.lastActivity !== undefined ? String(r[colMap.lastActivity] ?? "") : "",
-            contact: colMap.contact !== undefined ? String(r[colMap.contact] ?? "") : "",
-            about: colMap.about !== undefined ? String(r[colMap.about] ?? "") : "",
-            source: colMap.source !== undefined ? String(r[colMap.source] ?? "") : "",
-            mexcCount: colMap.mexcCount !== undefined ? Number(r[colMap.mexcCount]) || 0 : 0,
-            mexcQuotes: colMap.mexcQuotes !== undefined ? String(r[colMap.mexcQuotes] ?? "") : "",
-            topic: colMap.topic !== undefined ? normTopic(r[colMap.topic]) : "",
-          };
-
-          if(rows.has(uname)){
-            const existing = rows.get(uname);
-            // обновляем "сырые" данные о канале, но не трогаем CRM-поля
-            const incomingTopic = incoming.topic; delete incoming.topic;
-            Object.assign(existing, incoming);
-            if(incomingTopic && !existing.topic) existing.topic = incomingTopic;
-            updated++;
-          } else {
-            rows.set(uname, Object.assign({
-              stage:0, outcome:"waiting", verified:false, verifiedAt:"", topic:"", commissionPercent:"", notes:"",
-              dateStage1:"", dateStage2:"", lastActionDate:"", dateAdded: todayISO(),
-            }, incoming));
-            added++;
-          }
-        }
-        showStatus(`Импорт: +${added} новых, ${updated} обновлено`, true);
-        render();
-      } catch(err){
-        console.error(err);
-        showStatus("Ошибка чтения файла: " + err.message, false);
-      }
-    };
-    reader.readAsArrayBuffer(file);
   }
 
   // ---------------- save / load progress (JSON) ----------------
@@ -1423,18 +1317,9 @@
     window.open(`https://t.me/${uname}`, "_blank");
   }
 
-  function copyTemplateToClipboard(){
-    navigator.clipboard.writeText(template).then(() => {
-      showStatus(`Текст скопирован — вставь в открывшемся чате`, true);
-    }).catch(() => {
-      showStatus(`Не смог скопировать автоматически — текст в поле шаблона выше`, false);
-    });
-  }
-
   function openAdminChat(uname){
     const row = rows.get(uname);
     const adminHandle = row ? extractTelegramHandle(row.contact) : null;
-    copyTemplateToClipboard();
     if(adminHandle){
       window.open(`https://t.me/${adminHandle}`, "_blank");
     } else {
@@ -1509,12 +1394,6 @@
   }
 
   // ---------------- wire up ----------------
-  document.getElementById("btnImportXlsx").addEventListener("click", () => document.getElementById("fileInputXlsx").click());
-  document.getElementById("emptyImportBtn").addEventListener("click", () => document.getElementById("fileInputXlsx").click());
-  document.getElementById("fileInputXlsx").addEventListener("change", (e) => {
-    if(e.target.files[0]) importXlsx(e.target.files[0]);
-    e.target.value = "";
-  });
   document.getElementById("btnCalcAll").addEventListener("click", () => {
     let filled = 0;
     rows.forEach(row => {
@@ -1633,15 +1512,6 @@
     const savedView = localStorage.getItem("lachuga_crm_view");
     if(savedView && ["new","ready","main","success","ads"].includes(savedView)) currentView = savedView;
   } catch(err){}
-  try{
-    const savedTemplate = localStorage.getItem("lachuga_crm_template");
-    if(savedTemplate) template = savedTemplate;
-  } catch(err){}
-  document.getElementById("templateText").value = template;
-  document.getElementById("templateText").addEventListener("input", (e) => {
-    template = e.target.value;
-    try{ localStorage.setItem("lachuga_crm_template", template); } catch(err){}
-  });
 
   initFirebase();
   render();
