@@ -178,6 +178,9 @@
   td.col-lang{color:var(--text-faint); font-size:12px;}
   td.col-notes-flag{text-align:center; width:24px;}
   td.col-deadline{white-space:nowrap;}
+  .topic-tag{display:inline-block; margin-left:8px; padding:1px 8px; border-radius:9px; font-size:10.5px; font-weight:600; vertical-align:middle; font-family:var(--font-body);}
+  .topic-tag.crypto{background:#3d3420; color:var(--amber);}
+  .topic-tag.ai{background:#23324a; color:var(--blue);}
 
   .lang-badge{
     font-size:10.5px; padding:2px 7px; border-radius:5px; border:1px solid var(--border);
@@ -353,6 +356,12 @@
 
   <div class="filters">
     <input type="text" id="searchInput" placeholder="Поиск: username, название, описание, контакт…">
+    <select id="filterTopic">
+      <option value="">Тема: все</option>
+      <option value="Крипта">Крипта</option>
+      <option value="ИИ">ИИ</option>
+      <option value="none">Без темы</option>
+    </select>
     <select id="filterStage">
       <option value="">Стадия: все</option>
       <option value="0">Не написано</option>
@@ -452,6 +461,14 @@
         <label>Ответ</label>
         <select id="drawerOutcome"></select>
       </div>
+    </div>
+    <div class="field-group">
+      <label>Тематика</label>
+      <select id="drawerTopic">
+        <option value="">— не задана</option>
+        <option value="Крипта">Крипта</option>
+        <option value="ИИ">ИИ</option>
+      </select>
     </div>
     <div class="field-group">
       <label>% партнёрки</label>
@@ -616,7 +633,8 @@
     contact:      [/контакт/i, /\bcontact\b/i],
     about:        [/описан/i, /\babout\b/i, /\braw\b/i, /текст/i],
     source:       [/источник/i, /\bsource\b/i],
-    topicRel:     [/тематик/i, /\brelevant\b/i],
+    topicRel:     [/\brelevant\b/i],
+    topic:        [/^тематика$/i, /^тема$/i],
     mexcCount:    [/mexc\s*упомин/i, /\bmexc\s*count\b/i],
     mexcQuotes:   [/mexc\s*цитат/i, /\bmexc\s*quote/i],
   };
@@ -669,16 +687,19 @@
             source: colMap.source !== undefined ? String(r[colMap.source] ?? "") : "",
             mexcCount: colMap.mexcCount !== undefined ? Number(r[colMap.mexcCount]) || 0 : 0,
             mexcQuotes: colMap.mexcQuotes !== undefined ? String(r[colMap.mexcQuotes] ?? "") : "",
+            topic: colMap.topic !== undefined ? normTopic(r[colMap.topic]) : "",
           };
 
           if(rows.has(uname)){
             const existing = rows.get(uname);
             // обновляем "сырые" данные о канале, но не трогаем CRM-поля
+            const incomingTopic = incoming.topic; delete incoming.topic;
             Object.assign(existing, incoming);
+            if(incomingTopic && !existing.topic) existing.topic = incomingTopic;
             updated++;
           } else {
             rows.set(uname, Object.assign({
-              stage:0, outcome:"waiting", verified:false, verifiedAt:"", commissionPercent:"", notes:"",
+              stage:0, outcome:"waiting", verified:false, verifiedAt:"", topic:"", commissionPercent:"", notes:"",
               dateStage1:"", dateStage2:"", lastActionDate:"", dateAdded: todayISO(),
             }, incoming));
             added++;
@@ -740,9 +761,14 @@
         source: lead.source || "bot",
         mexcCount: Number(lead.mexcCount) || 0,
         mexcQuotes: lead.mexcQuotes || "",
+        topic: normTopic(lead.topic),
       };
       if(rows.has(uname)){
-        Object.assign(rows.get(uname), incoming); updated++;   // CRM-поля не трогаем
+        const existing = rows.get(uname);
+        const t = incoming.topic; delete incoming.topic;
+        Object.assign(existing, incoming);
+        if(t && !existing.topic) existing.topic = t;
+        updated++;   // CRM-поля не трогаем
       } else {
         rows.set(uname, Object.assign({
           stage:0, outcome:"waiting", verified:false, verifiedAt:"",
@@ -871,6 +897,19 @@
     statusTimer = setTimeout(() => el.classList.remove("show"), 3500);
   }
 
+  // ---------------- тематика: «Крипта» / «ИИ» ----------------
+  function topicTag(t){
+    if(t === "Крипта") return '<span class="topic-tag crypto">Крипта</span>';
+    if(t === "ИИ") return '<span class="topic-tag ai">ИИ</span>';
+    return "";
+  }
+  function normTopic(v){
+    const x = String(v || "").trim().toLowerCase();
+    if(x === "крипта" || x === "crypto") return "Крипта";
+    if(x === "ии" || x === "ai") return "ИИ";
+    return "";
+  }
+
   // ---------------- разделы ----------------
   const BATCH_SIZE = 20;          // партия: 1–10 пишет мой аккаунт, 11–20 — аккаунт друга
   const BATCH_GAP_SEC = 120;      // пауза 2 минуты между отправками (подсказка в интерфейсе, отправляешь сам)
@@ -912,6 +951,9 @@
       );
     }
     if(fStage !== "") list = list.filter(r => Number(r.stage||0) === Number(fStage));
+    const fTopic = document.getElementById("filterTopic").value;
+    if(fTopic === "none") list = list.filter(r => !r.topic);
+    else if(fTopic) list = list.filter(r => r.topic === fTopic);
     if(fOutcome) list = list.filter(r => (r.outcome||"waiting") === fOutcome);
     if(fMinPct !== "") list = list.filter(r => Number(r.commissionPercent || 0) >= Number(fMinPct));
     if(fLang){
@@ -1067,7 +1109,7 @@
         const who = idx < 10 ? "Мой" : "Друг";
         tr.innerHTML = `
           <td class="col-username"><a href="https://t.me/${r.username}" target="_blank" rel="noopener">@${escapeHtml(r.username)}</a></td>
-          <td class="col-title" title="${escapeHtml(r.title)}">${escapeHtml(r.title)}</td>
+          <td class="col-title" title="${escapeHtml(r.title)}">${escapeHtml(r.title)}${topicTag(r.topic)}</td>
           <td class="col-num">${fmtNum(r.subscribers)}</td>
           <td class="col-num">${r.er ? fmtEr(r.er) : ""}</td>
           <td class="col-num" title="${escapeHtml(r.mexcQuotes||'')}">${r.mexcCount || 0}</td>
@@ -1083,7 +1125,7 @@
       } else if(isNew){
         tr.innerHTML = `
           <td class="col-username"><a href="https://t.me/${r.username}" target="_blank" rel="noopener">@${escapeHtml(r.username)}</a></td>
-          <td class="col-title" title="${escapeHtml(r.title)}">${escapeHtml(r.title)}</td>
+          <td class="col-title" title="${escapeHtml(r.title)}">${escapeHtml(r.title)}${topicTag(r.topic)}</td>
           <td class="col-num">${fmtNum(r.subscribers)}</td>
           <td class="col-num">${r.er ? fmtEr(r.er) : ""}</td>
           ${mexcCell}
@@ -1102,7 +1144,7 @@
       } else {
         tr.innerHTML = `
           <td class="col-username"><a href="https://t.me/${r.username}" target="_blank" rel="noopener">@${escapeHtml(r.username)}</a></td>
-          <td class="col-title" title="${escapeHtml(r.title)}">${escapeHtml(r.title)}</td>
+          <td class="col-title" title="${escapeHtml(r.title)}">${escapeHtml(r.title)}${topicTag(r.topic)}</td>
           <td class="col-num">${fmtNum(r.subscribers)}</td>
           <td class="col-num">${r.er ? fmtEr(r.er) : ""}</td>
           ${mexcCell}
@@ -1412,6 +1454,7 @@
     document.getElementById("drawerStage").innerHTML = stageOptionsHtml(row.stage||0);
     document.getElementById("drawerOutcome").innerHTML = outcomeOptionsHtml(row.outcome);
     document.getElementById("drawerPercent").value = row.commissionPercent === "" || row.commissionPercent === undefined ? "" : row.commissionPercent;
+    document.getElementById("drawerTopic").value = row.topic || "";
     document.getElementById("drawerDates").innerHTML =
       `Добавлен: ${row.dateAdded || "—"}<br>Сообщение 1: ${row.dateStage1 || "—"}<br>Сообщение 2: ${row.dateStage2 || "—"}<br>Последнее действие: ${row.lastActionDate || "—"}`;
     document.getElementById("drawerNotes").value = row.notes || "";
@@ -1489,7 +1532,7 @@
     clearTimeout(searchDebounce);
     searchDebounce = setTimeout(renderTable, 180);
   });
-  ["filterStage","filterOutcome","filterLang"].forEach(id => {
+  ["filterStage","filterOutcome","filterLang","filterTopic"].forEach(id => {
     document.getElementById(id).addEventListener("change", renderTable);
   });
   document.getElementById("filterMinSubs").addEventListener("input", () => {
@@ -1529,6 +1572,10 @@
     const row = rows.get(openUsername);
     if(!row) return;
     applyOutcomeChange(row, e.target.value);
+    render(); openDrawer(openUsername);
+  });
+  document.getElementById("drawerTopic").addEventListener("change", (e) => {
+    saveDrawerField("topic", e.target.value);
     render(); openDrawer(openUsername);
   });
   document.getElementById("drawerPercent").addEventListener("change", (e) => {
