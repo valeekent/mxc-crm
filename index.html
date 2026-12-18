@@ -83,7 +83,6 @@
   }
   select{cursor:pointer;}
 
-  /* ---------- layout shell ---------- */
   #app{display:flex; flex-direction:column; min-height:100vh;}
 
   header.topbar{
@@ -112,7 +111,6 @@
   .status-pill.show{display:inline-block;}
   .status-pill.ok{color:var(--green); border-color:#1f4531;}
 
-  /* ---------- hero / funnel ---------- */
   .hero{
     padding:22px 22px 6px;
     display:grid; grid-template-columns:repeat(6, 1fr); gap:10px;
@@ -143,7 +141,6 @@
   .fc-partner .n{color:var(--accent);} .fc-partner .bar{background:var(--accent);}
   .fc-closed .n{color:var(--text-faint);} .fc-closed .bar{background:var(--gray);}
 
-  /* ---------- filters ---------- */
   .filters{
     padding:14px 22px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;
     border-bottom:1px solid var(--border-soft);
@@ -152,7 +149,6 @@
   .filters .grow{flex:1;}
   .filters .count{color:var(--text-faint); font-size:12.5px; font-family:var(--font-mono); white-space:nowrap;}
 
-  /* ---------- table ---------- */
   main{flex:1; padding:0 22px 40px; overflow-x:auto;}
   table{width:100%; border-collapse:collapse; margin-top:10px;}
   thead th{
@@ -192,9 +188,14 @@
   }
   .lang-badge.ru{color:#7fb8ff; border-color:#1f3350;}
   .lang-badge.ua{color:#ffe27a; border-color:#4a4020;}
+  .acc-badge{
+    font-size:11px; padding:2px 8px; border-radius:6px;
+    background:var(--surface-3); border:1px solid var(--border);
+    color:var(--accent); font-family:var(--font-mono); font-weight:500;
+  }
 
   select.stage-select, select.outcome-select{
-    width:100%; min-width:130px; font-size:12px; padding:5px 8px; border-radius:6px; font-weight:600;
+    width:100%; min-width:140px; font-size:12px; padding:5px 8px; border-radius:6px; font-weight:600;
   }
   input.pct-input{
     width:64px; text-align:right; font-family:var(--font-mono); font-variant-numeric:tabular-nums;
@@ -206,7 +207,8 @@
   select.stage-select.stg-0{color:var(--gray);}
   select.stage-select.stg-1{color:var(--blue);}
   select.stage-select.stg-2{color:var(--amber);}
-  select.stage-select.stg-3{color:var(--accent); font-weight:700;}
+  select.stage-select.stg-3{color:var(--red);}
+  select.stage-select.stg-4{color:var(--accent); font-weight:700;}
   select.outcome-select.oc-{color:var(--text-dim);}
   select.outcome-select.oc-retry{color:var(--red); font-weight:700;}
   select.outcome-select.oc-thinking{color:var(--amber);}
@@ -225,7 +227,6 @@
   }
   .row-btn:hover{border-color:var(--blue); color:var(--blue);}
 
-  /* ---------- drawer ---------- */
   #overlay{
     position:fixed; inset:0; background:rgba(20,24,34,.55);
     opacity:0; pointer-events:none; transition:opacity .18s ease; z-index:40;
@@ -240,7 +241,6 @@
   }
   #drawer.show{transform:translateX(0);}
 
-  /* ---------- nav sidebar (left) ---------- */
   #navOverlay{
     position:fixed; inset:0; background:rgba(20,24,34,.55);
     opacity:0; pointer-events:none; transition:opacity .18s ease; z-index:40;
@@ -346,7 +346,6 @@
     </div>
   </header>
 
-
   <div class="hero" id="hero"></div>
   <div id="cooldownBar" style="display:none; padding:10px 22px; color:var(--text-dim); font-size:13px; border-bottom:1px solid var(--border-soft);"></div>
 
@@ -364,8 +363,9 @@
       <option value="">Стадия: все</option>
       <option value="0">Не написано</option>
       <option value="1">Сообщение 1</option>
-      <option value="2">Сообщение 2 (условия)</option>
-      <option value="3">Переговоры</option>
+      <option value="2">Сообщение 2 (+8ч)</option>
+      <option value="3">Сообщение 3 (+8ч)</option>
+      <option value="4">Переговоры</option>
     </select>
     <select id="filterOutcome">
       <option value="">Ответ: все</option>
@@ -423,7 +423,7 @@
     </button>
     <button class="nav-item" data-view="main">
       <span class="nav-item-label">📋 Основной</span>
-      <span class="nav-item-sub">В работе / переговоры</span>
+      <span class="nav-item-sub">В работе / дожимы / переговоры</span>
       <span class="nav-item-count" id="navCountMain">0</span>
     </button>
     <button class="nav-item" data-view="ads">
@@ -481,21 +481,19 @@
       </div>
     </div>
     <div class="quick-actions">
-      <button class="small" id="qaStage1Today">Сообщение 1 сегодня</button>
-      <button class="small" id="qaStage2Today">Сообщение 2 сегодня</button>
+      <button class="small" id="qaStage1Today">Сообщение 1</button>
+      <button class="small" id="qaStage2Today">Сообщение 2</button>
+      <button class="small" id="qaStage3Today">Сообщение 3</button>
       <button class="small" id="qaNegotiating">Переговоры</button>
     </div>
     <div class="about-box" id="drawerDates">—</div>
     <div class="field-group">
-      <label>Отправка</label>
+      <label>Отправка и диалог</label>
       <div class="quick-actions">
         <button class="small" id="drawerOpenChannel">Канал</button>
         <button class="small primary" id="drawerOpenAdmin">Админ</button>
       </div>
-      <div style="font-size:11.5px; color:var(--text-faint); margin-top:8px; line-height:1.5;">
-        "Админ" открывает чат — он попадёт в верх списка недавних в Telegram,
-        дальше: Избранное → Forward на нужное сообщение → выбираешь этот чат.
-      </div>
+      <div class="about-box" id="drawerOutreachMeta" style="margin-top:8px;">—</div>
     </div>
     <div class="field-group">
       <label>Заметки</label>
@@ -524,21 +522,20 @@
 (function(){
   "use strict";
 
-  // ---------------- state ----------------
-  /** @type {Map<string, object>} keyed by lowercase username without @ */
   let rows = new Map();
-  let ads = [];  // прайсы за рекламу: {id, channel, format, price, currency, date, notes, sentToFounder}
+  let ads = [];
   let sortKey = "subscribers";
   let sortDir = -1;
   let openUsername = null;
-  let currentView = "main"; // "new" | "main" | "success"
+  let currentView = "main";
   const NEW_DEADLINE_HOURS = 24;
 
   const STAGE_META = {
-    0: {label:"Не написано",              cls:"stg-0"},
-    1: {label:"Сообщение 1",              cls:"stg-1"},
-    2: {label:"Сообщение 2 (условия)",    cls:"stg-2"},
-    3: {label:"Переговоры",               cls:"stg-3"},
+    0: {label:"Не написано",          cls:"stg-0"},
+    1: {label:"Сообщение 1",          cls:"stg-1"},
+    2: {label:"Сообщение 2 (+8ч)",    cls:"stg-2"},
+    3: {label:"Сообщение 3 (+8ч)",    cls:"stg-3"},
+    4: {label:"Переговоры",           cls:"stg-4"},
   };
   const OUTCOME_META = {
     waiting:            {label:"Ждём ответа",                 cls:"oc-"},
@@ -548,22 +545,20 @@
     declined:           {label:"Отказался",                   cls:"oc-declined"},
     partner_active:     {label:"Партнёрка активна",            cls:"oc-partner_active"},
   };
-  // стадии/ответы, при которых канал считается "закрытым" — не ждём больше
-  // действий и не показываем в задачах-с-таймингом
   const TERMINAL_OUTCOMES = new Set(["no_response_final", "declined", "partner_active"]);
 
   const COLUMNS_MAIN = [
-    {key:"username",     label:"Username",  sortable:true},
-    {key:"title",        label:"Название",  sortable:true},
-    {key:"subscribers",  label:"Подп.",     sortable:true, num:true},
-    {key:"er",           label:"ER %",      sortable:true, num:true},
-    {key:"mexcCount",    label:"MEXC",      sortable:true, num:true},
-    {key:"language",     label:"Язык",      sortable:true},
-    {key:"stage",        label:"Стадия",    sortable:true},
-    {key:"outcome",      label:"Ответ",     sortable:true},
-    {key:"commissionPercent", label:"% партнёрки", sortable:true, num:true},
-    {key:"notesFlag",    label:"",          sortable:false},
-    {key:"open",         label:"",          sortable:false},
+    {key:"username",          label:"Username",   sortable:true},
+    {key:"title",             label:"Название",   sortable:true},
+    {key:"subscribers",       label:"Подп.",      sortable:true, num:true},
+    {key:"er",                label:"ER %",       sortable:true, num:true},
+    {key:"mexcCount",         label:"MEXC",       sortable:true, num:true},
+    {key:"sentByAccount",     label:"Аккаунт",    sortable:true},
+    {key:"stage",             label:"Стадия",     sortable:true},
+    {key:"outcome",           label:"Ответ",      sortable:true},
+    {key:"commissionPercent", label:"% партнёрки",sortable:true, num:true},
+    {key:"notesFlag",         label:"",           sortable:false},
+    {key:"open",              label:"",           sortable:false},
   ];
   const COLUMNS_NEW = [
     {key:"username",     label:"Username",  sortable:true},
@@ -577,14 +572,14 @@
     {key:"open",         label:"",          sortable:false},
   ];
   const COLUMNS_READY = [
-    {key:"username",  label:"Username", sortable:false},
-    {key:"title",     label:"Название", sortable:false},
-    {key:"subscribers", label:"Подп.",  sortable:false, num:true},
-    {key:"er",        label:"ER %",     sortable:false, num:true},
-    {key:"mexcCount", label:"MEXC",     sortable:false, num:true},
-    {key:"batch",     label:"Кто пишет",sortable:false},
-    {key:"notesFlag", label:"",         sortable:false},
-    {key:"open",      label:"",         sortable:false},
+    {key:"username",    label:"Username",   sortable:false},
+    {key:"title",       label:"Название",   sortable:false},
+    {key:"subscribers", label:"Подп.",      sortable:false, num:true},
+    {key:"er",          label:"ER %",       sortable:false, num:true},
+    {key:"mexcCount",   label:"MEXC",       sortable:false, num:true},
+    {key:"batch",       label:"Очередь",    sortable:false},
+    {key:"notesFlag",   label:"",           sortable:false},
+    {key:"open",        label:"",           sortable:false},
   ];
   function activeColumns(){
     if(currentView === "new") return COLUMNS_NEW;
@@ -592,7 +587,6 @@
     return COLUMNS_MAIN;
   }
 
-  // ---------------- helpers ----------------
   function normUser(u){
     return (u || "").toString().trim().replace(/^@/, "").toLowerCase();
   }
@@ -622,33 +616,22 @@
       .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   }
 
-  // ---------------- save / load progress (JSON) ----------------
   const LS_KEY = "lachuga_crm_autosave_v1";
 
-  // ---------------- Firebase (общие данные с другими людьми) ----------------
-  // Впиши сюда свой firebaseConfig из Project settings → Your apps.
-  // Если оставить пустым — CRM просто работает локально (localStorage),
-  // как и раньше, ничего не сломается.
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyCnzcJYU7TzYLn0PgTEiIJS7jqwxJjjRTs",
     databaseURL: "https://mxc-crm-default-rtdb.europe-west1.firebasedatabase.app",
     projectId: "mxc-crm",
   };
-  const FIREBASE_PATH = "lachuga_crm_state"; // все, кто подключены к этому же проекту, делят одни данные по этому пути
+  const FIREBASE_PATH = "lachuga_crm_state";
 
   let fbRef = null;
   let fbEnabled = false;
-  let fbReady = false; // становится true только после первого реального ответа
-                        // от Firebase — до этого момента ничего не пишем
-                        // в общую базу, иначе можно затереть данные пустым
-                        // локальным состоянием при первом открытии сайта
-  let applyingRemoteUpdate = false; // чтобы не зациклить: применили чужие данные -> не пушим их тут же обратно
+  let fbReady = false;
+  let applyingRemoteUpdate = false;
 
-  // ---------------- очередь лидов от ботов (lachuga_inbox) ----------------
-  // Боты/админка кладут лиды в lachuga_inbox. CRM забирает их в "Новые"
-  // и удаляет из очереди ТОЛЬКО после того, как состояние сохранено.
   let inboxRef = null;
-  let inboxPending = [];   // [{key, lead}]
+  let inboxPending = [];
   function processInbox(){
     if(!fbReady || !inboxPending.length) return;
     let added = 0, updated = 0;
@@ -676,19 +659,18 @@
         const t = incoming.topic; delete incoming.topic;
         Object.assign(existing, incoming);
         if(t && !existing.topic) existing.topic = t;
-        updated++;   // CRM-поля не трогаем
+        updated++;
       } else {
         rows.set(uname, Object.assign({
           stage:0, outcome:"waiting", verified:false, verifiedAt:"",
-          commissionPercent:"", notes:"", dateStage1:"", dateStage2:"",
+          commissionPercent:"", notes:"", dateStage1:"", dateStage2:"", dateStage3:"",
           lastActionDate:"", dateAdded: todayISO(),
         }, incoming));
         added++;
       }
       doneKeys.push(key);
     });
-    render();   // сохранит состояние в lachuga_crm_state
-    // удаляем из очереди с запасом по времени, чтобы сохранение точно ушло
+    render();
     setTimeout(() => { if(inboxRef) doneKeys.forEach(k => inboxRef.child(k).remove()); }, 2000);
     showStatus(`Из ботов: +${added} новых, ${updated} обновлено`, true);
   }
@@ -714,9 +696,7 @@
       fbRef.on("value", (snapshot) => {
         const data = snapshot.val();
         const isFirstSnapshot = !fbReady;
-        fbReady = true; // помечаем готовность ДО любых return — даже если
-                         // в базе реально пусто (первый запуск проекта),
-                         // это всё равно валидный "настоящий" ответ сервера
+        fbReady = true;
         pill.textContent = "🟢 Общий доступ";
         pill.style.color = "var(--green)";
         if(!data){ processInbox(); return; }
@@ -725,6 +705,9 @@
         (data.rows || []).forEach(r => { if(r.username) rows.set(normUser(r.username), r); });
         ads = Array.isArray(data.ads) ? data.ads : [];
         render();
+        if(openUsername && rows.has(openUsername)){
+          populateDrawer(openUsername);
+        }
         applyingRemoteUpdate = false;
         if(!isFirstSnapshot) showStatus("Обновлено (совместные данные)", true);
         processInbox();
@@ -739,10 +722,6 @@
   function saveToFirebase(){
     if(!fbEnabled || !fbReady || applyingRemoteUpdate) return;
     if(rows.size === 0){
-      // Железная защита: НИКОГДА не отправляем пустую таблицу в общую базу.
-      // Это не должно случаться при нормальной работе (fbReady и так должен
-      // это предотвращать), но если что-то пошло не так — лучше молча
-      // отказаться сохранять пустоту, чем стереть данные у всех.
       console.warn("Отмена записи в Firebase: локальная таблица пуста.");
       return;
     }
@@ -771,9 +750,6 @@
       try{
         localStorage.setItem(LS_KEY, JSON.stringify(serializeState()));
       } catch(err){
-        // localStorage может быть недоступен (приватный режим браузера,
-        // ограничения окружения предпросмотра и т.п.) — тихо пропускаем,
-        // основной источник правды теперь Firebase (если настроен)
         console.warn("Автосохранение недоступно:", err);
       }
     }, 400);
@@ -805,7 +781,6 @@
     statusTimer = setTimeout(() => el.classList.remove("show"), 3500);
   }
 
-  // ---------------- тематика: «Крипта» / «ИИ» ----------------
   function topicTag(t){
     if(t === "Крипта") return '<span class="topic-tag crypto">Крипта</span>';
     if(t === "ИИ") return '<span class="topic-tag ai">ИИ</span>';
@@ -831,15 +806,13 @@
     return "";
   }
 
-  // ---------------- разделы ----------------
-  const BATCH_SIZE = 20;          // партия: 1–10 пишет мой аккаунт, 11–20 — аккаунт друга
-  const BATCH_GAP_SEC = 120;      // пауза 2 минуты между отправками (подсказка в интерфейсе, отправляешь сам)
+  const BATCH_SIZE = 20;
+  const BATCH_GAP_SEC = 120;
   const isNewRow     = r => Number(r.stage||0) === 0 && (r.outcome||"waiting") === "waiting" && !r.verified;
   const isReadyRow   = r => Number(r.stage||0) === 0 && (r.outcome||"waiting") === "waiting" && !!r.verified;
   const isSuccessRow = r => r.outcome === "partner_active";
   const isMainRow    = r => !isNewRow(r) && !isReadyRow(r) && !isSuccessRow(r);
 
-  // ---------------- filtering / sorting ----------------
   function getFiltered(){
     const q = document.getElementById("searchInput").value.trim().toLowerCase();
     const fStage = document.getElementById("filterStage").value;
@@ -850,7 +823,6 @@
 
     let list = Array.from(rows.values());
 
-    // раздел (Новые / Готово / Основной / Успех)
     if(currentView === "new"){
       list = list.filter(isNewRow);
     } else if(currentView === "ready"){
@@ -868,7 +840,9 @@
         (r.title||"").toLowerCase().includes(q) ||
         (r.about||"").toLowerCase().includes(q) ||
         (r.contact||"").toLowerCase().includes(q) ||
-        (r.notes||"").toLowerCase().includes(q)
+        (r.notes||"").toLowerCase().includes(q) ||
+        (r.sentByAccount||"").toLowerCase().includes(q) ||
+        (r.adminHandle||"").toLowerCase().includes(q)
       );
     }
     if(fStage !== "") list = list.filter(r => Number(r.stage||0) === Number(fStage));
@@ -884,8 +858,6 @@
 
     list.sort((a,b) => {
       if(currentView === "new"){
-        // в "Новых" всегда сортируем по срочности (кто ближе к дедлайну) —
-        // сортировка колонками тут не так важна, как не забыть про горящие
         const da = deadlineInfo(a.dateAdded);
         const db = deadlineInfo(b.dateAdded);
         return da.hoursLeft - db.hoursLeft;
@@ -905,17 +877,12 @@
     return list;
   }
 
-  // ---------------- render ----------------
   function renderNavCounts(){
     const all = Array.from(rows.values());
-    const newCount = all.filter(isNewRow).length;
-    const readyCount = all.filter(isReadyRow).length;
-    const successCount = all.filter(isSuccessRow).length;
-    const mainCount = all.filter(isMainRow).length;
-    document.getElementById("navCountNew").textContent = newCount;
-    document.getElementById("navCountReady").textContent = readyCount;
-    document.getElementById("navCountMain").textContent = mainCount;
-    document.getElementById("navCountSuccess").textContent = successCount;
+    document.getElementById("navCountNew").textContent = all.filter(isNewRow).length;
+    document.getElementById("navCountReady").textContent = all.filter(isReadyRow).length;
+    document.getElementById("navCountMain").textContent = all.filter(isMainRow).length;
+    document.getElementById("navCountSuccess").textContent = all.filter(isSuccessRow).length;
     document.querySelectorAll(".nav-item").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.view === currentView);
     });
@@ -952,14 +919,14 @@
     } else {
       const total = all.length;
       const written = all.filter(r => Number(r.stage||0) >= 1).length;
-      const stage2 = all.filter(r => Number(r.stage||0) === 2).length;
-      const negotiating = all.filter(r => Number(r.stage||0) === 3).length;
+      const followups = all.filter(r => Number(r.stage||0) >= 2 && Number(r.stage||0) <= 3).length;
+      const negotiating = all.filter(r => Number(r.stage||0) === 4).length;
       const partnerActive = all.filter(r => r.outcome === "partner_active").length;
       const closed = all.filter(r => r.outcome === "no_response_final" || r.outcome === "declined").length;
       cards = [
         {cls:"fc-total", n: total, lbl:"Всего каналов"},
         {cls:"fc-sent", n: written, lbl:"Написано (всего)"},
-        {cls:"fc-followup", n: stage2, lbl:"Сообщение 2 отправлено"},
+        {cls:"fc-followup", n: followups, lbl:"Дожим (2-е / 3-е)"},
         {cls:"fc-interested", n: negotiating, lbl:"Переговоры"},
         {cls:"fc-partner", n: partnerActive, lbl:"Партнёрка активна"},
         {cls:"fc-closed", n: closed, lbl:"Закрыто без результата"},
@@ -1019,22 +986,21 @@
     const frag = document.createDocumentFragment();
     const isNew = currentView === "new";
 
-    list.forEach(r => {
+    list.forEach((r, idx) => {
       const tr = document.createElement("tr");
       if(r.username === openUsername) tr.classList.add("is-open");
       const lc = langClass(r.language);
       const mexcCell = `<td class="col-num" title="${escapeHtml(r.mexcQuotes||'')}">${r.mexcCount || 0}</td>`;
 
       if(currentView === "ready"){
-        const idx = list.indexOf(r);
-        const who = idx < 10 ? "Мой" : "Друг";
+        const who = idx % 2 === 0 ? "bodya" : "valee";
         tr.innerHTML = `
           <td class="col-username"><a href="https://t.me/${r.username}" target="_blank" rel="noopener">@${escapeHtml(r.username)}</a></td>
           <td class="col-title" title="${escapeHtml(r.title)}">${escapeHtml(r.title)}${topicTag(r.topic)}</td>
           <td class="col-num">${fmtNum(r.subscribers)}</td>
           <td class="col-num">${r.er ? fmtEr(r.er) : ""}</td>
           <td class="col-num" title="${escapeHtml(r.mexcQuotes||'')}">${r.mexcCount || 0}</td>
-          <td><span class="lang-badge ${idx<10?'ru':'ua'}">${who} №${idx+1}</span></td>
+          <td><span class="lang-badge ${idx%2===0?'ru':'ua'}">${who} №${idx+1}</span></td>
           <td class="col-notes-flag">${r.notes ? '<span class="notes-dot" title="есть заметка"></span>' : ""}</td>
           <td style="white-space:nowrap;">
             <button class="row-btn" data-open="${r.username}">Детали</button>
@@ -1063,13 +1029,16 @@
           </td>
         `;
       } else {
+        const accCell = r.sentByAccount
+          ? `<span class="acc-badge" title="${r.adminHandle ? 'Админ: @' + escapeHtml(r.adminHandle) : ''}">${escapeHtml(r.sentByAccount)}</span>`
+          : `<span style="color:var(--text-faint);">—</span>`;
         tr.innerHTML = `
           <td class="col-username"><a href="https://t.me/${r.username}" target="_blank" rel="noopener">@${escapeHtml(r.username)}</a></td>
           <td class="col-title" title="${escapeHtml(r.title)}">${escapeHtml(r.title)}${topicTag(r.topic)}</td>
           <td class="col-num">${fmtNum(r.subscribers)}</td>
           <td class="col-num">${r.er ? fmtEr(r.er) : ""}</td>
           ${mexcCell}
-          <td class="col-lang">${lc ? `<span class="lang-badge ${lc}">${lc}</span>` : escapeHtml(r.language||"")}</td>
+          <td>${accCell}</td>
           <td><select class="stage-select stg-${r.stage||0}" data-field="stage" data-user="${r.username}">${stageOptionsHtml(r.stage||0)}</select></td>
           <td><select class="outcome-select oc-${r.outcome||''}" data-field="outcome" data-user="${r.username}">${outcomeOptionsHtml(r.outcome)}</select></td>
           <td class="col-num" style="white-space:nowrap;">
@@ -1097,6 +1066,8 @@
         applyStageChange(row, e.target.value);
         e.target.className = "stage-select stg-" + row.stage;
         renderHero();
+        saveToLocalStorage();
+        saveToFirebase();
       });
     });
     tbody.querySelectorAll("select[data-field='outcome']").forEach(sel => {
@@ -1106,6 +1077,8 @@
         applyOutcomeChange(row, e.target.value);
         e.target.className = "outcome-select oc-" + row.outcome;
         renderHero();
+        saveToLocalStorage();
+        saveToFirebase();
       });
     });
     tbody.querySelectorAll("input[data-field='commissionPercent']").forEach(inp => {
@@ -1115,13 +1088,8 @@
         const v = e.target.value;
         row.commissionPercent = v === "" ? "" : Math.max(0, Math.min(100, Number(v) || 0));
         if(v !== "" && row.commissionPercent !== Number(v)) e.target.value = row.commissionPercent;
-      });
-    });
-    tbody.querySelectorAll("input[type='checkbox'][data-field]").forEach(cb => {
-      cb.addEventListener("change", (e) => {
-        const row = rows.get(e.target.dataset.user);
-        if(!row) return;
-        row[e.target.dataset.field] = e.target.checked;
+        saveToLocalStorage();
+        saveToFirebase();
       });
     });
     tbody.querySelectorAll("button[data-open]").forEach(btn => {
@@ -1143,7 +1111,7 @@
       btn.addEventListener("click", () => {
         const row = rows.get(btn.dataset.sent);
         if(!row) return;
-        applyStageChange(row, 1);   // первое сообщение отправлено — уходит в Основной
+        applyStageChange(row, 1);
         render();
       });
     });
@@ -1160,7 +1128,7 @@
       btn.addEventListener("click", () => {
         const row = rows.get(btn.dataset.failed);
         if(!row) return;
-        applyOutcomeChange(row, "declined"); // не подходит — уходит из "Новые", остаётся видно в "Основной"
+        applyOutcomeChange(row, "declined");
         render();
       });
     });
@@ -1203,9 +1171,9 @@
     const left = Math.max(0, BATCH_GAP_SEC - Math.floor((Date.now() - last) / 1000));
     bar.style.display = "block";
     if(left > 0){
-      bar.textContent = `Пауза между отправками: ещё ${left} с (2 минуты). Партия: 1–10 пишет твой аккаунт, 11–20 — аккаунт друга.`;
+      bar.textContent = `Пауза между ручными отправками: ещё ${left} с. Авто-рассылка (1-е → +8ч 2-е → +8ч 3-е) запускается из панели управления.`;
     } else {
-      bar.textContent = `Можно писать следующему. Партия: 1–10 — твой аккаунт, 11–20 — аккаунт друга.`;
+      bar.textContent = `Очередь на авто-рассылку (чередование bodya / valee). После 1-го сообщения дожимы полетят через 8ч и 16ч.`;
     }
     btns.forEach(b => { b.disabled = left > 0; b.style.opacity = left > 0 ? "0.4" : "1"; });
   }
@@ -1310,19 +1278,17 @@
   function applyStageChange(row, newStage){
     row.stage = Number(newStage);
     const today = todayISO();
+    const nowIso = new Date().toISOString();
     row.lastActionDate = today;
-    if(row.stage === 1) row.dateStage1 = today;
-    if(row.stage === 2) row.dateStage2 = today;
-    // сброс "ответа" на ждём — раз мы только что написали новое сообщение,
-    // часы ожидания идут заново. Но не трогаем уже закрытые/успешные исходы.
+    row.lastActionAtIso = nowIso;
+    if(row.stage === 1){ row.dateStage1 = today; row.sentAtIso = nowIso; }
+    if(row.stage === 2){ row.dateStage2 = today; row.sent2AtIso = nowIso; }
+    if(row.stage === 3){ row.dateStage3 = today; row.sent3AtIso = nowIso; }
     if(!TERMINAL_OUTCOMES.has(row.outcome)){
       row.outcome = "waiting";
     }
   }
 
-  // Автоrasчёт % партнёрки по масштабу канала — подписчики + ER-бонус.
-  // Меняй пороги здесь, если условия партнёрки поменяются — это единственное
-  // место, где они теперь живут (не в отдельном документе).
   function calcCommissionPercent(subscribers, er){
     const subs = Number(subscribers) || 0;
     const erVal = Number(er) || 0;
@@ -1338,6 +1304,7 @@
   function applyOutcomeChange(row, newOutcome){
     row.outcome = newOutcome;
     row.lastActionDate = todayISO();
+    row.lastActionAtIso = new Date().toISOString();
   }
 
   function openChannelChat(uname){
@@ -1346,7 +1313,7 @@
 
   function openAdminChat(uname){
     const row = rows.get(uname);
-    const adminHandle = row ? extractTelegramHandle(row.contact) : null;
+    const adminHandle = (row && row.adminHandle) || (row ? extractTelegramHandle(row.contact) : null);
     if(adminHandle){
       window.open(`https://t.me/${adminHandle}`, "_blank");
     } else {
@@ -1355,12 +1322,9 @@
     }
   }
 
-  // ---------------- drawer ----------------
-  function openDrawer(uname){
+  function populateDrawer(uname){
     const row = rows.get(uname);
     if(!row) return;
-    openUsername = uname;
-
     document.getElementById("drawerTitle").textContent = row.title || ("@" + uname);
     document.getElementById("drawerSub").innerHTML = `<a href="https://t.me/${uname}" target="_blank" rel="noopener">t.me/${uname}</a> · ${fmtNum(row.subscribers)} подписчиков`;
     document.getElementById("drawerStage").innerHTML = stageOptionsHtml(row.stage||0);
@@ -1369,13 +1333,24 @@
     document.getElementById("drawerTopic").value = row.topic || "";
     renderTopicMix(row.topicMix);
     document.getElementById("drawerDates").innerHTML =
-      `Добавлен: ${row.dateAdded || "—"}<br>Сообщение 1: ${row.dateStage1 || "—"}<br>Сообщение 2: ${row.dateStage2 || "—"}<br>Последнее действие: ${row.lastActionDate || "—"}`;
+      `Добавлен: ${row.dateAdded || "—"}<br>Сообщение 1: ${row.dateStage1 || "—"}<br>Сообщение 2: ${row.dateStage2 || "—"}<br>Сообщение 3: ${row.dateStage3 || "—"}<br>Последнее действие: ${row.lastActionDate || "—"}`;
     document.getElementById("drawerNotes").value = row.notes || "";
+
+    const metaParts = [];
+    if(row.sentByAccount) metaParts.push(`Аккаунт отправки: <b>${escapeHtml(row.sentByAccount)}</b>`);
+    if(row.adminHandle) metaParts.push(`Админ: <a href="https://t.me/${escapeHtml(row.adminHandle)}" target="_blank" rel="noopener">@${escapeHtml(row.adminHandle)}</a>`);
+    if(row.msg1Id) metaParts.push(`msg1: <code>${row.msg1Id}</code>`);
+    if(row.msg2Id) metaParts.push(`msg2: <code>${row.msg2Id}</code>`);
+    if(row.msg3Id) metaParts.push(`msg3: <code>${row.msg3Id}</code>`);
+    document.getElementById("drawerOutreachMeta").innerHTML = metaParts.length
+      ? metaParts.join(" · ")
+      : "Ещё не отправлялось через рассылку (или отправлено вручную без привязки аккаунта).";
+
     const mexcCount = row.mexcCount || 0;
     document.getElementById("drawerMexc").innerHTML = mexcCount
       ? `<b style="color:var(--accent);">${mexcCount}</b> упоминаний в выборке постов<br><br>${escapeHtml(row.mexcQuotes || "").replace(/ \| /g, "<br><br>")}`
       : "Упоминаний не найдено в выборке постов";
-    const contactHandle = extractTelegramHandle(row.contact);
+    const contactHandle = row.adminHandle || extractTelegramHandle(row.contact);
     document.getElementById("drawerContact").innerHTML = row.contact
       ? (contactHandle
           ? `${escapeHtml(row.contact)} — <a href="https://t.me/${contactHandle}" target="_blank" rel="noopener">открыть чат @${contactHandle}</a>`
@@ -1384,7 +1359,13 @@
     document.getElementById("drawerAbout").textContent = row.about || "—";
     document.getElementById("drawerMetrics").textContent =
       `ER: ${row.er ? fmtEr(row.er)+"%" : "—"} · Язык: ${row.language || "—"} · Активность: ${row.lastActivity || "—"} · Источник: ${row.source || "—"}`;
+  }
 
+  function openDrawer(uname){
+    const row = rows.get(uname);
+    if(!row) return;
+    openUsername = uname;
+    populateDrawer(uname);
     document.getElementById("overlay").classList.add("show");
     document.getElementById("drawer").classList.add("show");
     render();
@@ -1402,8 +1383,6 @@
     row[field] = value;
   }
 
-  // ---------------- todos ----------------
-  // ---------------- tasks (авто-вычисляемые follow-up по срокам) ----------------
   function deadlineInfo(dateAddedStr){
     if(!dateAddedStr) return {hoursLeft: -9999, overdue: true};
     const added = new Date(dateAddedStr + "T00:00:00");
@@ -1421,7 +1400,6 @@
     return `<span class="deadline-badge ok">осталось ${h}ч</span>`;
   }
 
-  // ---------------- wire up ----------------
   document.getElementById("btnCalcAll").addEventListener("click", () => {
     let filled = 0;
     rows.forEach(row => {
@@ -1473,31 +1451,35 @@
     const row = rows.get(openUsername);
     if(!row) return;
     applyStageChange(row, e.target.value);
-    render(); openDrawer(openUsername);
+    render(); populateDrawer(openUsername);
   });
   document.getElementById("drawerOutcome").addEventListener("change", (e) => {
     const row = rows.get(openUsername);
     if(!row) return;
     applyOutcomeChange(row, e.target.value);
-    render(); openDrawer(openUsername);
+    render(); populateDrawer(openUsername);
   });
   document.getElementById("drawerTopic").addEventListener("change", (e) => {
     saveDrawerField("topic", e.target.value);
-    render(); openDrawer(openUsername);
+    render(); populateDrawer(openUsername);
   });
   document.getElementById("drawerPercent").addEventListener("change", (e) => {
     let v = e.target.value;
     if(v !== ""){ v = Math.max(0, Math.min(100, Number(v) || 0)); e.target.value = v; }
     saveDrawerField("commissionPercent", v);
-    render(); openDrawer(openUsername);
+    render(); populateDrawer(openUsername);
   });
   document.getElementById("drawerCalcPercent").addEventListener("click", () => {
     const row = rows.get(openUsername);
     if(!row) return;
     row.commissionPercent = calcCommissionPercent(row.subscribers, row.er);
-    render(); openDrawer(openUsername);
+    render(); populateDrawer(openUsername);
   });
-  document.getElementById("drawerNotes").addEventListener("input", (e) => saveDrawerField("notes", e.target.value));
+  document.getElementById("drawerNotes").addEventListener("input", (e) => {
+    saveDrawerField("notes", e.target.value);
+    saveToLocalStorage();
+    saveToFirebase();
+  });
   document.getElementById("drawerOpenChannel").addEventListener("click", () => {
     if(openUsername) openChannelChat(openUsername);
   });
@@ -1509,19 +1491,25 @@
     const row = rows.get(openUsername);
     if(!row) return;
     applyStageChange(row, 1);
-    render(); openDrawer(openUsername);
+    render(); populateDrawer(openUsername);
   });
   document.getElementById("qaStage2Today").addEventListener("click", () => {
     const row = rows.get(openUsername);
     if(!row) return;
     applyStageChange(row, 2);
-    render(); openDrawer(openUsername);
+    render(); populateDrawer(openUsername);
+  });
+  document.getElementById("qaStage3Today").addEventListener("click", () => {
+    const row = rows.get(openUsername);
+    if(!row) return;
+    applyStageChange(row, 3);
+    render(); populateDrawer(openUsername);
   });
   document.getElementById("qaNegotiating").addEventListener("click", () => {
     const row = rows.get(openUsername);
     if(!row) return;
-    applyStageChange(row, 3);
-    render(); openDrawer(openUsername);
+    applyStageChange(row, 4);
+    render(); populateDrawer(openUsername);
   });
 
   document.addEventListener("keydown", (e) => {
