@@ -350,7 +350,7 @@
   <div id="cooldownBar" style="display:none; padding:10px 22px; color:var(--text-dim); font-size:13px; border-bottom:1px solid var(--border-soft);"></div>
 
   <div class="filters">
-    <input type="text" id="searchInput" placeholder="Поиск: username, название, описание, контакт…">
+    <input type="text" id="searchInput" placeholder="Поиск: админ, канал, название, описание, контакт…">
     <select id="filterTopic">
       <option value="">Тема: все</option>
       <option value="Крипта">Крипта</option>
@@ -500,10 +500,6 @@
       <textarea id="drawerNotes" placeholder="Что ответил, договорённости, % партнёрки…"></textarea>
     </div>
     <div class="field-group">
-      <label>Упоминания MEXC</label>
-      <div class="about-box" id="drawerMexc">—</div>
-    </div>
-    <div class="field-group">
       <label>Контакт</label>
       <div class="about-box" id="drawerContact">—</div>
     </div>
@@ -548,11 +544,10 @@
   const TERMINAL_OUTCOMES = new Set(["no_response_final", "declined", "partner_active"]);
 
   const COLUMNS_MAIN = [
-    {key:"username",          label:"Username",   sortable:true},
+    {key:"username",          label:"Админ",      sortable:true},
     {key:"title",             label:"Название",   sortable:true},
     {key:"subscribers",       label:"Подп.",      sortable:true, num:true},
     {key:"er",                label:"ER %",       sortable:true, num:true},
-    {key:"mexcCount",         label:"MEXC",       sortable:true, num:true},
     {key:"sentByAccount",     label:"Аккаунт",    sortable:true},
     {key:"stage",             label:"Стадия",     sortable:true},
     {key:"outcome",           label:"Ответ",      sortable:true},
@@ -561,22 +556,20 @@
     {key:"open",              label:"",           sortable:false},
   ];
   const COLUMNS_NEW = [
-    {key:"username",     label:"Username",  sortable:true},
+    {key:"username",     label:"Админ",     sortable:true},
     {key:"title",        label:"Название",  sortable:true},
     {key:"subscribers",  label:"Подп.",     sortable:true, num:true},
     {key:"er",           label:"ER %",      sortable:true, num:true},
-    {key:"mexcCount",    label:"MEXC",      sortable:true, num:true},
     {key:"language",     label:"Язык",      sortable:true},
     {key:"deadline",     label:"Дедлайн",   sortable:false},
     {key:"notesFlag",    label:"",          sortable:false},
     {key:"open",         label:"",          sortable:false},
   ];
   const COLUMNS_READY = [
-    {key:"username",    label:"Username",   sortable:false},
+    {key:"username",    label:"Админ",      sortable:false},
     {key:"title",       label:"Название",   sortable:false},
     {key:"subscribers", label:"Подп.",      sortable:false, num:true},
     {key:"er",          label:"ER %",       sortable:false, num:true},
-    {key:"mexcCount",   label:"MEXC",       sortable:false, num:true},
     {key:"batch",       label:"Очередь",    sortable:false},
     {key:"notesFlag",   label:"",           sortable:false},
     {key:"open",        label:"",           sortable:false},
@@ -641,6 +634,7 @@
       if(!uname) { doneKeys.push(key); return; }
       const incoming = {
         username: uname,
+        channelUsername: normUser(lead.channelUsername || ""),
         title: lead.title || "",
         subscribers: Number(lead.subscribers) || 0,
         er: Number(lead.er) || 0,
@@ -649,8 +643,6 @@
         contact: lead.contact || "",
         about: lead.about || "",
         source: lead.source || "bot",
-        mexcCount: Number(lead.mexcCount) || 0,
-        mexcQuotes: lead.mexcQuotes || "",
         topic: normTopic(lead.topic),
         topicMix: lead.topicMix || "",
       };
@@ -837,6 +829,7 @@
     if(q){
       list = list.filter(r =>
         (r.username||"").toLowerCase().includes(q) ||
+        (r.channelUsername||"").toLowerCase().includes(q) ||
         (r.title||"").toLowerCase().includes(q) ||
         (r.about||"").toLowerCase().includes(q) ||
         (r.contact||"").toLowerCase().includes(q) ||
@@ -990,7 +983,7 @@
       const tr = document.createElement("tr");
       if(r.username === openUsername) tr.classList.add("is-open");
       const lc = langClass(r.language);
-      const mexcCell = `<td class="col-num" title="${escapeHtml(r.mexcQuotes||'')}">${r.mexcCount || 0}</td>`;
+      const chUname = r.channelUsername || "";
 
       if(currentView === "ready"){
         const who = idx % 2 === 0 ? "bodya" : "valee";
@@ -999,13 +992,12 @@
           <td class="col-title" title="${escapeHtml(r.title)}">${escapeHtml(r.title)}${topicTag(r.topic)}</td>
           <td class="col-num">${fmtNum(r.subscribers)}</td>
           <td class="col-num">${r.er ? fmtEr(r.er) : ""}</td>
-          <td class="col-num" title="${escapeHtml(r.mexcQuotes||'')}">${r.mexcCount || 0}</td>
           <td><span class="lang-badge ${idx%2===0?'ru':'ua'}">${who} №${idx+1}</span></td>
           <td class="col-notes-flag">${r.notes ? '<span class="notes-dot" title="есть заметка"></span>' : ""}</td>
           <td style="white-space:nowrap;">
             <button class="row-btn" data-open="${r.username}">Детали</button>
-            <button class="row-btn" data-channel="${r.username}">Канал</button>
-            <button class="row-btn" data-ready-admin="${r.username}" data-admin="${r.username}">Админ</button>
+            <button class="row-btn" data-channel="${escapeHtml(chUname)}" title="Открыть сам канал">Канал</button>
+            <button class="row-btn" data-ready-admin="${r.username}" data-admin="${r.username}" title="Открыть чат с админом">Админ</button>
             <button class="row-btn" style="border-color:var(--green); color:var(--green);" data-sent="${r.username}" title="Сообщение отправлено — в Основной">Написал</button>
           </td>
         `;
@@ -1015,29 +1007,27 @@
           <td class="col-title" title="${escapeHtml(r.title)}">${escapeHtml(r.title)}${topicTag(r.topic)}</td>
           <td class="col-num">${fmtNum(r.subscribers)}</td>
           <td class="col-num">${r.er ? fmtEr(r.er) : ""}</td>
-          ${mexcCell}
           <td class="col-lang">${lc ? `<span class="lang-badge ${lc}">${lc}</span>` : escapeHtml(r.language||"")}</td>
           <td class="col-deadline">${deadlineBadgeHtml(r.dateAdded)}</td>
           <td class="col-notes-flag">${r.notes ? '<span class="notes-dot" title="есть заметка"></span>' : ""}</td>
           <td style="white-space:nowrap;">
             <button class="row-btn" data-open="${r.username}">Детали</button>
-            <button class="row-btn" data-channel="${r.username}" title="Открыть сам канал">Канал</button>
+            <button class="row-btn" data-channel="${escapeHtml(chUname)}" title="Открыть сам канал">Канал</button>
             <button class="row-btn" data-admin="${r.username}" title="Открыть чат с админом">Админ</button>
             <button class="row-btn" style="border-color:var(--green); color:var(--green);" data-verify="${r.username}" title="Проверено вдвоём: админ соответствует каналу — в Готово">Проверено</button>
             <button class="row-btn" style="border-color:var(--red); color:var(--red);" data-failed="${r.username}" title="Не подходит, отклонить">Failed</button>
-            <button class="row-btn" data-comment="${r.username}" title="Быстрая заметка">Comment</button>
+            <button class="row-btn" data-comment="${r.username}" title="Ник админа">Ник админа</button>
           </td>
         `;
       } else {
         const accCell = r.sentByAccount
-          ? `<span class="acc-badge" title="${r.adminHandle ? 'Админ: @' + escapeHtml(r.adminHandle) : ''}">${escapeHtml(r.sentByAccount)}</span>`
+          ? `<span class="acc-badge" title="${chUname ? 'Канал: @' + escapeHtml(chUname) : ''}">${escapeHtml(r.sentByAccount)}</span>`
           : `<span style="color:var(--text-faint);">—</span>`;
         tr.innerHTML = `
           <td class="col-username"><a href="https://t.me/${r.username}" target="_blank" rel="noopener">@${escapeHtml(r.username)}</a></td>
           <td class="col-title" title="${escapeHtml(r.title)}">${escapeHtml(r.title)}${topicTag(r.topic)}</td>
           <td class="col-num">${fmtNum(r.subscribers)}</td>
           <td class="col-num">${r.er ? fmtEr(r.er) : ""}</td>
-          ${mexcCell}
           <td>${accCell}</td>
           <td><select class="stage-select stg-${r.stage||0}" data-field="stage" data-user="${r.username}">${stageOptionsHtml(r.stage||0)}</select></td>
           <td><select class="outcome-select oc-${r.outcome||''}" data-field="outcome" data-user="${r.username}">${outcomeOptionsHtml(r.outcome)}</select></td>
@@ -1048,9 +1038,9 @@
           <td class="col-notes-flag">${r.notes ? '<span class="notes-dot" title="есть заметка"></span>' : ""}</td>
           <td style="white-space:nowrap;">
             <button class="row-btn" data-open="${r.username}">Детали</button>
-            <button class="row-btn" data-channel="${r.username}" title="Открыть сам канал">Канал</button>
+            <button class="row-btn" data-channel="${escapeHtml(chUname)}" title="Открыть сам канал">Канал</button>
             <button class="row-btn" data-admin="${r.username}" title="Открыть чат с админом">Админ</button>
-            <button class="row-btn danger" data-del="${r.username}" title="Удалить канал из CRM">×</button>
+            <button class="row-btn danger" data-del="${r.username}" title="Удалить из CRM">×</button>
           </td>
         `;
       }
@@ -1136,8 +1126,8 @@
       btn.addEventListener("click", () => {
         const row = rows.get(btn.dataset.comment);
         if(!row) return;
-        const text = prompt("Заметка по каналу:", row.notes || "");
-        if(text !== null){ row.notes = text; render(); }
+        const raw = prompt("Ник админа (любой формат: @admin, t.me/admin, admin):", row.username);
+        if(raw !== null) changeAdminHandle(row.username, raw);
       });
     });
     tbody.querySelectorAll("button[data-del]").forEach(btn => {
@@ -1187,7 +1177,7 @@
     document.getElementById("navCountAds").textContent = ads.length;
     if(!isAds) return;
 
-    const channels = Array.from(rows.values()).map(r => r.username);
+    const channels = Array.from(rows.values()).map(r => r.channelUsername || r.username);
     const totals = {};
     ads.forEach(a => { totals[a.currency] = (totals[a.currency] || 0) + (Number(a.price) || 0); });
     const totalsHtml = Object.keys(totals).length
@@ -1307,26 +1297,49 @@
     row.lastActionAtIso = new Date().toISOString();
   }
 
-  function openChannelChat(uname){
-    window.open(`https://t.me/${uname}`, "_blank");
+  function openChannelChat(chUname){
+    if(!chUname){
+      showStatus("Юзернейм канала не указан", false);
+      return;
+    }
+    window.open(`https://t.me/${chUname}`, "_blank");
   }
 
   function openAdminChat(uname){
-    const row = rows.get(uname);
-    const adminHandle = (row && row.adminHandle) || (row ? extractTelegramHandle(row.contact) : null);
-    if(adminHandle){
-      window.open(`https://t.me/${adminHandle}`, "_blank");
-    } else {
-      showStatus(`Контакт админа не найден — открыл канал @${uname}, ищи, кому писать, вручную`, false);
-      window.open(`https://t.me/${uname}`, "_blank");
-    }
+    window.open(`https://t.me/${uname}`, "_blank");
   }
 
+  function normHandle(raw){
+    let x = String(raw || "").trim();
+    x = x.replace(/^(https?:\/\/)?(www\.)?t\.me\//i, "").replace(/^@/, "");
+    x = x.split(/[\/?#\s]/)[0].toLowerCase();
+    return /^[a-z0-9_]{4,32}$/.test(x) ? x : "";
+  }
+  function changeAdminHandle(oldKey, raw){
+    const next = normHandle(raw);
+    if(!next){ showStatus("Не понял ник. Пример: @admin, t.me/admin или admin", false); return; }
+    if(next === oldKey) return;
+    if(rows.has(next)){ showStatus(`@${next} уже есть в CRM`, false); return; }
+    const row = rows.get(oldKey);
+    if(!row) return;
+    rows.delete(oldKey);
+    row.username = next;
+    if(row.adminHandle) row.adminHandle = next;
+    rows.set(next, row);
+    if(openUsername === oldKey) openUsername = next;
+    render();
+  }
+
+  // ---------------- drawer ----------------
   function populateDrawer(uname){
     const row = rows.get(uname);
     if(!row) return;
-    document.getElementById("drawerTitle").textContent = row.title || ("@" + uname);
-    document.getElementById("drawerSub").innerHTML = `<a href="https://t.me/${uname}" target="_blank" rel="noopener">t.me/${uname}</a> · ${fmtNum(row.subscribers)} подписчиков`;
+    const chUname = row.channelUsername || "";
+    document.getElementById("drawerTitle").textContent = row.title || ("@" + (chUname || uname));
+    const subParts = [`<a href="https://t.me/${uname}" target="_blank" rel="noopener">админ @${uname}</a>`];
+    if(chUname) subParts.push(`<a href="https://t.me/${chUname}" target="_blank" rel="noopener">t.me/${chUname}</a>`);
+    subParts.push(`${fmtNum(row.subscribers)} подписчиков`);
+    document.getElementById("drawerSub").innerHTML = subParts.join(" · ");
     document.getElementById("drawerStage").innerHTML = stageOptionsHtml(row.stage||0);
     document.getElementById("drawerOutcome").innerHTML = outcomeOptionsHtml(row.outcome);
     document.getElementById("drawerPercent").value = row.commissionPercent === "" || row.commissionPercent === undefined ? "" : row.commissionPercent;
@@ -1338,19 +1351,13 @@
 
     const metaParts = [];
     if(row.sentByAccount) metaParts.push(`Аккаунт отправки: <b>${escapeHtml(row.sentByAccount)}</b>`);
-    if(row.adminHandle) metaParts.push(`Админ: <a href="https://t.me/${escapeHtml(row.adminHandle)}" target="_blank" rel="noopener">@${escapeHtml(row.adminHandle)}</a>`);
+    metaParts.push(`Админ: <a href="https://t.me/${escapeHtml(uname)}" target="_blank" rel="noopener">@${escapeHtml(uname)}</a>`);
     if(row.msg1Id) metaParts.push(`msg1: <code>${row.msg1Id}</code>`);
     if(row.msg2Id) metaParts.push(`msg2: <code>${row.msg2Id}</code>`);
     if(row.msg3Id) metaParts.push(`msg3: <code>${row.msg3Id}</code>`);
-    document.getElementById("drawerOutreachMeta").innerHTML = metaParts.length
-      ? metaParts.join(" · ")
-      : "Ещё не отправлялось через рассылку (или отправлено вручную без привязки аккаунта).";
+    document.getElementById("drawerOutreachMeta").innerHTML = metaParts.join(" · ");
 
-    const mexcCount = row.mexcCount || 0;
-    document.getElementById("drawerMexc").innerHTML = mexcCount
-      ? `<b style="color:var(--accent);">${mexcCount}</b> упоминаний в выборке постов<br><br>${escapeHtml(row.mexcQuotes || "").replace(/ \| /g, "<br><br>")}`
-      : "Упоминаний не найдено в выборке постов";
-    const contactHandle = row.adminHandle || extractTelegramHandle(row.contact);
+    const contactHandle = extractTelegramHandle(row.contact);
     document.getElementById("drawerContact").innerHTML = row.contact
       ? (contactHandle
           ? `${escapeHtml(row.contact)} — <a href="https://t.me/${contactHandle}" target="_blank" rel="noopener">открыть чат @${contactHandle}</a>`
@@ -1408,7 +1415,7 @@
         filled++;
       }
     });
-    showStatus(`Рассчитано % для ${filled} каналов (заполненные вручную не тронуты)`, true);
+    showStatus(`Рассчитано % для ${filled} записей (заполненные вручную не тронуты)`, true);
     render();
   });
 
@@ -1481,7 +1488,8 @@
     saveToFirebase();
   });
   document.getElementById("drawerOpenChannel").addEventListener("click", () => {
-    if(openUsername) openChannelChat(openUsername);
+    const row = openUsername ? rows.get(openUsername) : null;
+    if(row) openChannelChat(row.channelUsername || "");
   });
   document.getElementById("drawerOpenAdmin").addEventListener("click", () => {
     if(openUsername) openAdminChat(openUsername);
@@ -1522,7 +1530,7 @@
 
   const restored = loadFromLocalStorage();
   if(restored){
-    showStatus(`Восстановлено автосохранение: ${rows.size} каналов`, true);
+    showStatus(`Восстановлено автосохранение: ${rows.size} записей`, true);
   }
   try{
     const savedView = localStorage.getItem("lachuga_crm_view");
